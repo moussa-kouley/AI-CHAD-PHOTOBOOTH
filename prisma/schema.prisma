@@ -144,6 +144,8 @@ model Photobooth {
   captureMode     String         @default("camera_upload")
   isActive        Boolean        @default(true)
   brand           String         @default("{}")
+  /// JSON PrintSettingsInput — profileId, maxPrints, allowPrint, optional px overrides
+  printSettings   String         @default("{}")
   gdpr            String         @default("{}")
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
@@ -186,20 +188,22 @@ model FrameAsset {
 }
 
 model Session {
-  id             String       @id @default(cuid())
-  boothId        String
-  shareToken     String       @unique
-  status         String       @default("captured")
-  consent        Boolean      @default(false)
-  email          String?
-  sourcePath     String?
-  offlineId      String?      @unique
-  customerUserId String?
-  createdAt      DateTime     @default(now())
-  booth          Photobooth   @relation(fields: [boothId], references: [id], onDelete: Cascade)
-  customer       User?        @relation("CustomerSessions", fields: [customerUserId], references: [id], onDelete: SetNull)
-  generations    Generation[]
-  jobs           Job[]
+  id              String       @id @default(cuid())
+  boothId         String
+  shareToken      String       @unique
+  status          String       @default("captured")
+  consent         Boolean      @default(false)
+  email           String?
+  sourcePath      String?
+  offlineId       String?      @unique
+  customerUserId  String?
+  /// AirPrint jobs requested for this souvenir (not guaranteed physical prints)
+  printsRequested Int          @default(0)
+  createdAt       DateTime     @default(now())
+  booth           Photobooth   @relation(fields: [boothId], references: [id], onDelete: Cascade)
+  customer        User?        @relation("CustomerSessions", fields: [customerUserId], references: [id], onDelete: SetNull)
+  generations     Generation[]
+  jobs            Job[]
 
   @@index([customerUserId])
   @@map("sessions")

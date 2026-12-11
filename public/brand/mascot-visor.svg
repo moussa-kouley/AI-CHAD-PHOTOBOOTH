@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" role="img" aria-label="Mascotte visi�re">
+  <ellipse cx="80" cy="148" rx="38" ry="6" fill="#C8102E" opacity=".16"/>
+  <circle cx="80" cy="78" r="46" fill="#f6c79a" stroke="#0b1220" stroke-width="4"/>
+  <rect x="36" y="54" width="88" height="28" rx="14" fill="#002664" stroke="#0b1220" stroke-width="3.5"/>
+  <rect x="44" y="60" width="30" height="16" rx="8" fill="#7ec8ff"/>
+  <rect x="86" y="60" width="30" height="16" rx="8" fill="#7ec8ff"/>
+  <rect x="74" y="64" width="12" height="8" rx="2" fill="#FECB00"/>
+  <path d="M48 108c10 14 54 14 64 0" stroke="#0b1220" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="62" cy="96" r="3.5" fill="#C8102E"/>
+  <circle cx="98" cy="96" r="3.5" fill="#C8102E"/>
+  <path d="M52 122c8 16 48 16 56 0v-8c0-10-12-18-28-18s-28 8-28 18v8z" fill="#FECB00" stroke="#0b1220" stroke-width="3.5"/>
+  <path d="M52 114c0-10 12-18 28-18s28 8 28 18" fill="#fff" stroke="#0b1220" stroke-width="3.5"/>
+  <circle cx="28" cy="100" r="12" fill="#C8102E" stroke="#0b1220" stroke-width="3"/>
+  <circle cx="132" cy="100" r="12" fill="#002664" stroke="#0b1220" stroke-width="3"/>
+  <rect x="66" y="118" width="28" height="18" rx="4" fill="#fff" stroke="#0b1220" stroke-width="3"/>
+  <rect x="70" y="122" width="20" height="10" rx="2" fill="#7ec8ff"/>
+</svg>

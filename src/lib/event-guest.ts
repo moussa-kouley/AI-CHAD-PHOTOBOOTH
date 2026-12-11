@@ -62,6 +62,8 @@ export type EventSessionRecord = {
   offlineId: string | null;
   booth: { publicToken: string };
   generations: EventGeneration[];
+  /** AirPrint jobs requested for this souvenir (server quota). */
+  printsRequested?: number;
 };
 
 function sessionFile(token: string) {
@@ -135,6 +137,7 @@ async function transformLook(
   generationId: string,
   audience?: DaryAudience | null,
   groupKind?: DaryGroupKind | null,
+  boothPublicToken = EVENT_PUBLIC_TOKEN,
 ) {
   let outputPath = sourcePath;
 
@@ -177,8 +180,11 @@ async function transformLook(
 
   const shareUrl = `${env.APP_URL.replace(/\/$/, "")}/s/${shareToken}/keep/${generationId}`;
   const regionLabel = eventTemplateByLook(look.title)?.title || look.title;
+  const { getBoothPrintProfileByToken } = await import("./print-settings");
+  const printProfile = await getBoothPrintProfileByToken(boothPublicToken);
   const branded = await composeBrandedStill(await readStored(outputPath), EVENT_BRAND, shareUrl, {
     themeTitle: regionLabel,
+    printProfile,
   });
   const brandedPath = (await saveBuffer(branded, "outputs", "jpg")).relative;
   return { outputPath, brandedPath };
@@ -254,7 +260,15 @@ export async function createEventGuestSession(input: {
   for (const [index, look] of looks.entries()) {
     const generation = record.generations[index];
     try {
-      const done = await transformLook(look, upload.relative, shareToken, generation.id, audience, groupKind);
+      const done = await transformLook(
+        look,
+        upload.relative,
+        shareToken,
+        generation.id,
+        audience,
+        groupKind,
+        input.boothToken || EVENT_PUBLIC_TOKEN,
+      );
       generation.status = "ready";
       generation.outputPath = done.outputPath;
       generation.brandedPath = done.brandedPath;

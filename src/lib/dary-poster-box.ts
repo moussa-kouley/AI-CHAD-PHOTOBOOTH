@@ -1,4 +1,5 @@
-export const DARY_FRAME_RATIO = 3 / 4;
+/** Matches active print profile aspect (SELPHY 4×6 portrait = 2/3). */
+export const DARY_FRAME_RATIO = 2 / 3;
 
 /** Official Festival DARY palette (from brand art). */
 export const DARY_COLORS = {

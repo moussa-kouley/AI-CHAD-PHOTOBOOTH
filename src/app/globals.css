@@ -66,6 +66,10 @@ body:has(.panel-shell) {
   background: var(--bg);
 }
 
+body:has(.saas-home-alive) {
+  background: #06101f;
+}
+
 body:has(.home) .app-backdrop,
 body:has(.saas-home) .app-backdrop,
 body:has(.auth-shell) .app-backdrop,
@@ -263,30 +267,55 @@ body:has(.home-dary) {
   box-shadow: var(--btn-shadow);
 }
 
-/* —— SaaS landing · bold Abbaly —— */
+/* —— SaaS landing · Abbaly PhotoBooth night gala —— */
 .saas-home {
   position: relative;
   min-height: 100dvh;
   overflow-x: hidden;
   color: var(--ink);
   background:
-    radial-gradient(ellipse 50% 40% at 100% -10%, rgba(43, 108, 255, 0.18), transparent 55%),
-    radial-gradient(ellipse 40% 30% at -5% 90%, rgba(88, 204, 2, 0.1), transparent 50%),
-    var(--bg);
+    radial-gradient(ellipse 50% 40% at 100% -10%, rgba(0, 38, 100, 0.12), transparent 55%),
+    radial-gradient(ellipse 40% 30% at -5% 90%, rgba(254, 203, 0, 0.14), transparent 50%),
+    #fff8e8;
+}
+
+.saas-home-alive {
+  --saas-night: #06101f;
+  --saas-ivory: #fff6e8;
+  --saas-gold: var(--chad-gold);
+}
+
+.saas-flag {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: block;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--chad-blue) 0 33.33%,
+    var(--chad-gold) 33.33% 66.66%,
+    var(--chad-red) 66.66% 100%
+  );
 }
 
 .saas-bar {
   position: sticky;
-  top: 0;
+  top: 4px;
   z-index: 19;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem clamp(1rem, 3vw, 1.6rem);
-  background: rgba(244, 247, 255, 0.92);
-  border-bottom: 2px solid var(--shadow);
-  backdrop-filter: blur(12px);
+  background: #fff;
+  border-bottom: 1px solid rgba(6, 16, 31, 0.1);
+  color: #06101f;
+}
+
+.saas-bar .brand-mark,
+.saas-bar .brand-product-only {
+  color: #06101f;
 }
 
 .saas-bar-end {
@@ -308,32 +337,88 @@ body:has(.home-dary) {
 }
 
 .saas-bar nav a {
-  color: var(--muted);
+  color: rgba(6, 16, 31, 0.62);
   text-decoration: none;
 }
 
 .saas-bar nav a:hover {
-  color: var(--ink);
+  color: var(--chad-blue);
 }
 
 .saas-login {
   min-height: 2.6rem;
   padding: 0.55rem 1.1rem;
   font-size: 0.72rem;
+  background: var(--chad-gold) !important;
+  color: #06101f !important;
+  border-color: #06101f !important;
 }
 
 .saas-hero {
   position: relative;
-  min-height: min(92dvh, 52rem);
+  min-height: min(92dvh, 54rem);
   display: grid;
   align-items: center;
   overflow: hidden;
-  border-bottom: 2px solid var(--shadow);
+  color: #fff8ee;
+  background: var(--saas-night);
+  border-bottom: 0;
+}
+
+.saas-moments {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.saas-moment {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0;
+  transform: none;
+  transition: opacity 1.1s ease;
+  filter: saturate(1.15) contrast(1.05);
+}
+
+.saas-moment.is-on {
+  opacity: 0.72;
+}
+
+.saas-moments-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, rgba(6, 16, 31, 0.88) 0%, rgba(6, 16, 31, 0.55) 46%, rgba(6, 16, 31, 0.22) 100%),
+    linear-gradient(0deg, rgba(200, 16, 46, 0.22), transparent 48%),
+    radial-gradient(ellipse 55% 50% at 88% 18%, rgba(254, 203, 0, 0.28), transparent 62%),
+    radial-gradient(ellipse 40% 36% at 12% 80%, rgba(0, 38, 100, 0.35), transparent 70%);
+}
+
+.saas-moment-label {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: 1.25rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(254, 203, 0, 0.45);
+  background: rgba(6, 16, 31, 0.55);
+  color: var(--chad-gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
 }
 
 .saas-hero-stage {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -342,8 +427,8 @@ body:has(.home-dary) {
   inset: 0;
   opacity: 0.45;
   background-image:
-    linear-gradient(rgba(43, 108, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(43, 108, 255, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(126, 200, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126, 200, 255, 0.08) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 70%);
 }
@@ -351,7 +436,7 @@ body:has(.home-dary) {
 .saas-hero-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(8px);
+  filter: blur(10px);
   animation: saas-orb 10s ease-in-out infinite alternate;
 }
 
@@ -360,7 +445,7 @@ body:has(.home-dary) {
   height: 18rem;
   right: 8%;
   top: 12%;
-  background: rgba(43, 108, 255, 0.22);
+  background: rgba(0, 38, 100, 0.45);
 }
 
 .saas-hero-orb-b {
@@ -368,31 +453,112 @@ body:has(.home-dary) {
   height: 12rem;
   left: 6%;
   bottom: 18%;
-  background: rgba(88, 204, 2, 0.14);
+  background: rgba(254, 203, 0, 0.28);
   animation-delay: 1.4s;
+}
+
+.saas-hero-orb-c {
+  width: 9rem;
+  height: 9rem;
+  right: 28%;
+  bottom: 12%;
+  background: rgba(200, 16, 46, 0.28);
+  animation-delay: 2.2s;
+}
+
+.saas-confetti {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 12% 28%, #FECB00 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 18%, #C8102E 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 64% 72%, #7ec8ff 0 2px, transparent 3px),
+    radial-gradient(circle at 28% 78%, #FECB00 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 58%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 42% 14%, #C8102E 0 1.5px, transparent 2.5px);
+  animation: saas-sparkle 7s ease-in-out infinite alternate;
+}
+
+/* Floaters stay under copy/CTAs; only margins / right sky are safe. */
+.saas-mascot {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  height: auto;
+  opacity: 0.88;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+}
+
+.saas-mascot-a {
+  width: clamp(5.2rem, 11vw, 7.2rem);
+  left: auto;
+  right: clamp(0.6rem, 2.5vw, 1.8rem);
+  top: 40%;
+  animation: saas-float 4.8s ease-in-out infinite;
+}
+
+.saas-mascot-b {
+  width: clamp(4.6rem, 10vw, 6.4rem);
+  left: auto;
+  right: clamp(5.5rem, 12vw, 11rem);
+  top: 11%;
+  animation: saas-float 5.6s ease-in-out infinite reverse;
+  animation-delay: 0.6s;
+}
+
+.saas-mascot-round {
+  border-radius: 50%;
+  border: 3px solid #fff;
+  object-fit: cover;
+  aspect-ratio: 1;
+  background: #fff;
+  box-shadow: 0 8px 0 rgba(0, 38, 100, 0.9), 0 16px 28px rgba(0, 0, 0, 0.35);
+}
+
+.saas-mascot-photo,
+.saas-mascot-sticker {
+  border-radius: 1.15rem;
+  border: 3px solid #fff;
+  object-fit: cover;
+  aspect-ratio: 1;
+  display: block;
+  background: #fff;
+}
+
+.saas-mascot-photo {
+  width: clamp(3.8rem, 8vw, 5.2rem);
+  left: auto;
+  right: clamp(9rem, 18vw, 15rem);
+  top: auto;
+  bottom: 16%;
+  opacity: 0.82;
+  box-shadow: 0 8px 0 rgba(254, 203, 0, 0.9), 0 14px 24px rgba(0, 0, 0, 0.35);
+  transform: rotate(-8deg);
+  animation: saas-wiggle 6.5s ease-in-out infinite;
+}
+
+.saas-mascot-sticker {
+  width: clamp(3.6rem, 8vw, 5rem);
+  left: auto;
+  right: clamp(0.7rem, 2.2vw, 1.6rem);
+  bottom: 10%;
+  top: auto;
+  opacity: 0.86;
+  box-shadow: 0 8px 0 rgba(200, 16, 46, 0.85), 0 14px 24px rgba(0, 0, 0, 0.35);
+  transform: rotate(7deg);
+  animation: saas-wiggle 5.4s ease-in-out infinite reverse;
 }
 
 .saas-hero-copy {
   position: relative;
-  z-index: 1;
-  width: min(42rem, calc(100% - 2.4rem));
+  z-index: 5;
+  width: min(36rem, calc(100% - 2.4rem));
+  max-width: min(36rem, 52%);
   margin: 0 auto 0 clamp(1rem, 4vw, 3rem);
   padding: 4.5rem 0 3.5rem;
   animation: saas-rise 0.7s ease both;
-}
-
-.saas-hero-kicker {
-  margin: 0 0 0.85rem;
-  display: inline-flex;
-  padding: 0.35rem 0.7rem;
-  border: 2px solid var(--shadow);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .saas-hero-brand {
@@ -405,14 +571,15 @@ body:has(.home-dary) {
 
 .saas-hero-logo {
   display: block;
-  height: clamp(2.6rem, 7vw, 3.8rem);
+  height: clamp(2.8rem, 8vw, 4.2rem);
   width: auto;
   object-fit: contain;
   background: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
 .saas-hero-product {
-  color: var(--ink);
+  color: var(--chad-gold);
   font-family: var(--font-sans-stack);
   font-weight: 900;
   font-size: clamp(0.95rem, 2.2vw, 1.15rem);
@@ -422,13 +589,23 @@ body:has(.home-dary) {
 
 .saas-hero-line {
   margin: 1.25rem 0 0;
-  max-width: 24rem;
-  font-family: var(--font-sans-stack);
-  font-size: clamp(1.45rem, 3.2vw, 2rem);
-  font-weight: 800;
-  line-height: 1.15;
+  max-width: 22rem;
+  font-family: var(--font-display), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(2.1rem, 5.2vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.05;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: #fff8ee;
+  text-wrap: balance;
+}
+
+.saas-hero-sub {
+  margin: 0.85rem 0 0;
+  max-width: 26rem;
+  color: rgba(255, 248, 238, 0.78);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .saas-hero-cta {
@@ -438,17 +615,173 @@ body:has(.home-dary) {
   margin-top: 1.85rem;
 }
 
+.saas-home-alive .saas-hero-cta .btn-gold {
+  background: var(--chad-gold);
+  color: #06101f;
+  border-color: #06101f;
+}
+
+.saas-home-alive .saas-hero-cta .btn-ghost {
+  color: #fff8ee;
+  border-color: rgba(255, 248, 238, 0.55);
+  background: rgba(6, 16, 31, 0.35);
+}
+
+.saas-home-alive .saas-hero-cta .btn-ghost:hover:not(:disabled) {
+  background: rgba(254, 203, 0, 0.14);
+  border-color: var(--chad-gold);
+  color: var(--chad-gold);
+}
+
+.saas-alive {
+  position: relative;
+  z-index: 1;
+  padding: clamp(2.4rem, 5vw, 3.6rem) 0 clamp(2.8rem, 6vw, 4rem);
+  background:
+    radial-gradient(ellipse 40% 50% at 0% 0%, rgba(200, 16, 46, 0.1), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 100% 100%, rgba(0, 38, 100, 0.12), transparent 55%),
+    #fff8e8;
+  border-bottom: 2px solid rgba(11, 18, 32, 0.08);
+  overflow: hidden;
+}
+
+.saas-alive-head {
+  width: min(42rem, calc(100% - 2.2rem));
+  margin: 0 auto 1.6rem;
+  padding: 0 clamp(0.2rem, 2vw, 0.8rem);
+}
+
+.saas-alive-head h2 {
+  margin: 0.35rem 0 0.55rem;
+  font-family: var(--font-display-stack);
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--chad-blue);
+}
+
+.saas-alive-head p:last-child {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.saas-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.saas-marquee-track {
+  display: flex;
+  gap: 0.85rem;
+  width: max-content;
+  padding: 0.25rem 1rem 0.6rem;
+  animation: saas-marquee 38s linear infinite;
+}
+
+.saas-tile {
+  position: relative;
+  margin: 0;
+  flex: 0 0 auto;
+  width: clamp(9.5rem, 18vw, 13rem);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  border: 2px solid #0b1220;
+  box-shadow: 0 5px 0 rgba(11, 18, 32, 0.12);
+  background: #0b1220;
+}
+
+.saas-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.saas-tile:hover img {
+  transform: scale(1.06);
+}
+
+.saas-tile figcaption {
+  position: absolute;
+  left: 0.55rem;
+  bottom: 0.55rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(6, 16, 31, 0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.saas-spark {
+  list-style: none;
+  margin: 1.6rem auto 0;
+  padding: 0 clamp(1.1rem, 4vw, 2.4rem);
+  width: min(68rem, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.saas-spark li {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 1.15rem;
+  border: 2px solid #0b1220;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(11, 18, 32, 0.1);
+}
+
+.saas-spark img {
+  width: 4.6rem;
+  height: 4.6rem;
+  object-fit: cover;
+  border-radius: 0.9rem;
+  border: 2px solid #0b1220;
+}
+
+.saas-spark strong {
+  display: block;
+  color: var(--chad-blue);
+  font-size: 0.98rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.saas-spark span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .saas-band {
   position: relative;
   z-index: 1;
   display: grid;
   gap: 1.75rem;
   padding: clamp(2.6rem, 6vw, 4.4rem) clamp(1.1rem, 4vw, 2.4rem);
-  border-bottom: 2px solid var(--shadow);
+  border-bottom: 2px solid rgba(11, 18, 32, 0.08);
+  background:
+    linear-gradient(180deg, #fff 0%, #fff8e8 100%);
 }
 
 .saas-band-alt {
-  background: #fff;
+  background:
+    radial-gradient(ellipse 50% 60% at 100% 0%, rgba(254, 203, 0, 0.16), transparent 55%),
+    #fff;
 }
 
 .saas-band-copy {
@@ -457,11 +790,12 @@ body:has(.home-dary) {
 
 .saas-band-copy h2 {
   margin: 0.45rem 0 0.75rem;
-  font-family: var(--font-sans-stack);
+  font-family: var(--font-display-stack);
   font-size: clamp(1.9rem, 4.4vw, 2.85rem);
-  font-weight: 900;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.035em;
+  color: var(--chad-blue);
 }
 
 .saas-band-copy > p {
@@ -493,14 +827,18 @@ body:has(.home-dary) {
   display: grid;
   gap: 0.45rem;
   padding: 1.15rem 1.1rem;
-  border: 2px solid var(--shadow);
+  border: 2px solid #0b1220;
   border-radius: var(--radius);
   background: #fff;
   box-shadow: 0 4px 0 rgba(11, 18, 32, 0.08);
 }
 
+.saas-pillars li:nth-child(1) { background: linear-gradient(160deg, #e8f0ff, #fff); }
+.saas-pillars li:nth-child(2) { background: linear-gradient(160deg, #fff6c8, #fff); }
+.saas-pillars li:nth-child(3) { background: linear-gradient(160deg, #ffe4ea, #fff); }
+
 .saas-pillars strong {
-  color: var(--accent);
+  color: var(--chad-red);
   font-size: 0.85rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -511,6 +849,7 @@ body:has(.home-dary) {
   font-size: 1.02rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  color: var(--chad-blue);
 }
 
 .saas-doors {
@@ -523,12 +862,12 @@ body:has(.home-dary) {
   display: grid;
   gap: 0.45rem;
   padding: 1.35rem 1.2rem;
-  border: 2px solid var(--shadow);
+  border: 2px solid #0b1220;
   border-radius: var(--radius);
-  background: var(--bg);
+  background: #fff8e8;
   text-decoration: none;
   color: inherit;
-  box-shadow: 0 4px 0 var(--shadow);
+  box-shadow: 0 4px 0 #0b1220;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
@@ -539,12 +878,12 @@ body:has(.home-dary) {
 
 .saas-door:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--shadow);
+  box-shadow: 0 1px 0 #0b1220;
 }
 
 .saas-door em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--chad-red);
   font-weight: 900;
   letter-spacing: 0.08em;
 }
@@ -553,6 +892,7 @@ body:has(.home-dary) {
   font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: -0.02em;
+  color: var(--chad-blue);
 }
 
 .saas-door span {
@@ -568,14 +908,15 @@ body:has(.home-dary) {
   gap: 0.85rem 1.1rem;
   margin-top: 1.5rem;
   padding: 0.9rem 1rem;
-  border: 2px solid var(--shadow);
+  border: 1px solid rgba(254, 203, 0, 0.45);
   border-radius: var(--radius);
-  background: #fff;
+  background: rgba(6, 16, 31, 0.55);
+  backdrop-filter: blur(10px);
 }
 
 .saas-session p {
   margin: 0;
-  color: var(--muted);
+  color: rgba(255, 248, 238, 0.82);
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -590,10 +931,27 @@ body:has(.home-dary) {
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 700;
+  background: #06101f;
+  color: rgba(255, 248, 238, 0.72);
+}
+
+.saas-end a {
+  color: var(--chad-gold);
 }
 
 .saas-end a:hover {
-  color: var(--ink);
+  color: #fff;
+}
+
+.saas-end-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.saas-end-crest {
+  width: 2rem;
+  height: 2rem;
 }
 
 @keyframes saas-rise {
@@ -606,10 +964,68 @@ body:has(.home-dary) {
   to { transform: translate3d(2%, 3%, 0) scale(1.08); }
 }
 
+@keyframes saas-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(0, -12px, 0) rotate(3deg); }
+}
+
+@keyframes saas-wiggle {
+  0%, 100% { transform: rotate(8deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(3deg) translate3d(0, -8px, 0); }
+}
+
+@keyframes saas-sparkle {
+  from { opacity: 0.35; transform: translate3d(0, 0, 0); }
+  to { opacity: 0.75; transform: translate3d(0, -1.2%, 0); }
+}
+
+@keyframes saas-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (max-width: 1100px) {
+  /* Keep floaters clear of the text column on mid widths. */
+  .saas-mascot-photo {
+    right: clamp(0.8rem, 3vw, 2rem);
+    bottom: 22%;
+  }
+
+  .saas-mascot-b {
+    right: clamp(0.7rem, 3vw, 1.4rem);
+    top: 12%;
+  }
+
+  .saas-mascot-a {
+    right: clamp(0.6rem, 2.5vw, 1.2rem);
+    top: 36%;
+  }
+}
+
 @media (max-width: 860px) {
   .saas-pillars,
-  .saas-doors {
+  .saas-doors,
+  .saas-spark {
     grid-template-columns: 1fr;
+  }
+
+  .saas-hero-copy {
+    max-width: min(34rem, 100%);
+  }
+
+  /* One quiet sky sticker only — others leave the hero. */
+  .saas-mascot-a,
+  .saas-mascot-photo,
+  .saas-mascot-sticker {
+    display: none;
+  }
+
+  .saas-mascot-b {
+    left: auto;
+    right: 0.55rem;
+    top: 12%;
+    width: 4.4rem;
+    opacity: 0.75;
   }
 }
 
@@ -620,13 +1036,38 @@ body:has(.home-dary) {
 
   .saas-hero-copy {
     margin-left: 1rem;
-    padding: 3.2rem 0 2.6rem;
+    padding: 3.2rem 0 3.5rem;
+    width: min(100% - 1.6rem, 40rem);
+    max-width: none;
+  }
+
+  /* Park joy in the moments strip; keep hero type clean. */
+  .saas-mascot {
+    display: none;
   }
 
   .saas-hero-cta .btn,
   .saas-band-cta .btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .saas-moment-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-marquee-track,
+  .saas-mascot,
+  .saas-confetti,
+  .saas-moment {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .saas-moment.is-on {
+    opacity: 0.5;
   }
 }
 
@@ -1119,7 +1560,7 @@ body:has(.home-dary) {
   right: 8%;
   top: 9%;
   width: 42%;
-  aspect-ratio: 1080 / 1350;
+  aspect-ratio: 2 / 3;
   padding: 0.28rem 0.28rem 0.7rem;
   background: #f4efe6;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
@@ -3666,10 +4107,122 @@ button { cursor: pointer; }
   height: auto;
   max-height: min(42dvh, 28rem);
   margin-inline: auto;
-  aspect-ratio: 812 / 1024;
+  /* SELPHY CP1500 4×6 portrait (1200×1800) — keep in sync with print-profile */
+  aspect-ratio: 2 / 3;
   object-fit: contain;
   background: #0c0c0e;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.souvenir-print {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  border: 1px solid rgba(200, 162, 90, 0.28);
+  background:
+    linear-gradient(180deg, rgba(200, 162, 90, 0.08), transparent 42%),
+    rgba(12, 12, 14, 0.72);
+}
+
+.souvenir-print[data-maxed="true"] {
+  border-color: rgba(156, 149, 136, 0.28);
+  background: rgba(12, 12, 14, 0.45);
+}
+
+.souvenir-print-head {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.souvenir-print-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.souvenir-print-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #9c9588;
+}
+
+.souvenir-print-stepper {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr 3.25rem;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.souvenir-print-step {
+  min-height: 3rem;
+  padding-inline: 0;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.souvenir-print-qty {
+  display: grid;
+  justify-items: center;
+  gap: 0.12rem;
+  text-align: center;
+  color: #e8dcc4;
+}
+
+.souvenir-print-qty strong {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.souvenir-print-qty span {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9c9588;
+}
+
+.souvenir-print-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #9c9588;
+  text-align: center;
+}
+
+.souvenir-print-maxed {
+  padding: 0.35rem 0.2rem;
+  color: #c9bba8;
+}
+
+.souvenir-print-error {
+  color: #f0a8a8;
+}
+
+.print-copies {
+  display: none;
+}
+
+.studio-print-detail {
+  margin: 0;
+  color: #9c9588;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.studio-print-restamp {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid rgba(232, 220, 196, 0.1);
 }
 
 .souvenir:has(.souvenir-actions) .souvenir-still {
@@ -4110,7 +4663,8 @@ button { cursor: pointer; }
 
 .frame-stage {
   display: block;
-  aspect-ratio: 4 / 5;
+  /* SELPHY 4×6 portrait — keep in sync with print-profile */
+  aspect-ratio: 2 / 3;
   padding: 12px;
   border: 1px solid var(--line);
   background: #121110;
@@ -5233,9 +5787,39 @@ button { cursor: pointer; }
 
 @media print {
   header, nav, .no-print, .dock { display: none !important; }
-  html, body { background: white !important; color: black; }
+  html, body { background: white !important; color: black; margin: 0; padding: 0; }
   .souvenir, .print-sheet { max-width: none; margin: 0; padding: 0; }
-  .print-sheet img { width: 100%; height: auto; max-height: 100vh; object-fit: contain; aspect-ratio: auto; }
+  .print-sheet img,
+  .souvenir-still {
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    object-fit: contain;
+    aspect-ratio: auto;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  /* Multi-copy AirPrint: one page per SELPHY print when quantity > 1 */
+  .print-copies {
+    display: block;
+  }
+  .print-copies .print-copy-page {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    object-fit: contain;
+    page-break-after: always;
+    break-after: page;
+  }
+  .print-copies .print-copy-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  body:has(.print-copies .print-copy-page) .print-sheet {
+    display: none !important;
+  }
 }
 
 /* —— Multitenant / Super Admin panels (light bold product) —— */
@@ -5498,7 +6082,10 @@ body:has(.panel-shell) .app-backdrop {
   .dary-hero-image,
   .panel-stat,
   .auth-orb,
-  .saas-hero-orb {
+  .saas-hero-orb,
+  .saas-mascot,
+  .saas-confetti,
+  .saas-marquee-track {
     animation: none !important;
     transition: none !important;
   }

@@ -9,10 +9,23 @@ import { Pair, KioskSteps, copy } from "@/lib/kiosk-copy";
 import { statusFr } from "@/lib/studio-copy";
 import { openFramedImage, saveFramedImage, shareFramedImage } from "@/lib/keep-file";
 import { FILM_FILENAME, SOCIAL_FILENAME, keepPortraitPath } from "@/lib/social";
+import {
+  ACTIVE_PRINT_PROFILE,
+  setLocalPrintsUsed,
+  type PrintProfile,
+} from "@/lib/print-profile";
 import { BRAND } from "@/lib/brand";
 import { useSwipe } from "@/lib/swipe";
 import { readApiJson } from "@/lib/api-json";
 import { BootScreen } from "@/components/boot-screen";
+
+type PrintQuota = {
+  allowPrint: boolean;
+  maxPrints: number;
+  printsRequested: number;
+  remaining: number;
+  profile: Pick<PrintProfile, "profileId" | "widthPx" | "heightPx" | "paperLabel" | "allowPrint" | "maxPrintsPerSouvenir">;
+};
 
 type Generation = {
   id: string;
@@ -64,6 +77,13 @@ export default function SharePage() {
   const [keeping, setKeeping] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
+  const [printProfile, setPrintProfile] = useState(ACTIVE_PRINT_PROFILE);
+  const [allowPrint, setAllowPrint] = useState(ACTIVE_PRINT_PROFILE.allowPrint);
+  const [printsLeft, setPrintsLeft] = useState(ACTIVE_PRINT_PROFILE.maxPrintsPerSouvenir);
+  const [printQty, setPrintQty] = useState(1);
+  const [printing, setPrinting] = useState(false);
+  const [printNote, setPrintNote] = useState("");
+  const [printLoaded, setPrintLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,6 +133,49 @@ export default function SharePage() {
     if (!current?.image) return;
     document.querySelector(".print-sheet")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [current?.image]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    async function loadQuota() {
+      try {
+        const response = await fetch(`/api/sessions/${token}/print`);
+        const data = await readApiJson<PrintQuota & { error?: string }>(response);
+        if (cancelled) return;
+        if (!response.ok) {
+          setAllowPrint(false);
+          setPrintLoaded(true);
+          return;
+        }
+        setAllowPrint(Boolean(data.allowPrint));
+        setPrintsLeft(data.remaining ?? 0);
+        setLocalPrintsUsed(token, data.printsRequested ?? 0);
+        if (data.profile) {
+          const widthPx = data.profile.widthPx || ACTIVE_PRINT_PROFILE.widthPx;
+          const heightPx = data.profile.heightPx || ACTIVE_PRINT_PROFILE.heightPx;
+          setPrintProfile({
+            ...ACTIVE_PRINT_PROFILE,
+            ...data.profile,
+            widthPx,
+            heightPx,
+            aspect: widthPx / heightPx,
+            orientation: heightPx >= widthPx ? "portrait" : "landscape",
+            maxPrintsPerSouvenir:
+              data.profile.maxPrintsPerSouvenir ?? data.maxPrints ?? ACTIVE_PRINT_PROFILE.maxPrintsPerSouvenir,
+            allowPrint: data.allowPrint,
+            paperLabel: data.profile.paperLabel || ACTIVE_PRINT_PROFILE.paperLabel,
+          });
+        }
+        setPrintQty((qty) => Math.min(Math.max(1, qty), Math.max(1, data.remaining || 1)));
+      } finally {
+        if (!cancelled) setPrintLoaded(true);
+      }
+    }
+    void loadQuota();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const swipe = useSwipe(
     () => setActive((value) => Math.min(photos.length - 1, value + 1)),
@@ -175,6 +238,37 @@ export default function SharePage() {
     setCopied(true);
   }
 
+  async function airPrint() {
+    if (!allowPrint || !current?.image || printsLeft <= 0 || printing) return;
+    const qty = Math.min(Math.max(1, printQty), printsLeft);
+    setPrinting(true);
+    setPrintNote("");
+    try {
+      const response = await fetch(`/api/sessions/${token}/print`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ count: qty }),
+      });
+      const data = await readApiJson<PrintQuota & { error?: string }>(response);
+      if (!response.ok) {
+        setPrintNote(typeof data.error === "string" ? data.error : copy.printFail.fr);
+        if (typeof data.remaining === "number") {
+          setPrintsLeft(data.remaining);
+          setPrintQty((value) => Math.min(value, Math.max(1, data.remaining || 1)));
+        }
+        return;
+      }
+      setPrintsLeft(data.remaining ?? 0);
+      setLocalPrintsUsed(token, data.printsRequested ?? 0);
+      setPrintQty((value) => Math.min(value, Math.max(1, data.remaining || 1)));
+      window.print();
+    } catch {
+      setPrintNote(copy.printFail.fr);
+    } finally {
+      setPrinting(false);
+    }
+  }
+
   const waiting = Boolean(session) && !current?.image && !current?.error;
 
   if (!session && !error) {
@@ -224,6 +318,14 @@ export default function SharePage() {
         )}
       </section>
 
+      {current?.image && allowPrint && printQty > 1 ? (
+        <div className="print-copies" aria-hidden="true">
+          {Array.from({ length: printQty }, (_, index) => (
+            <img key={`print-copy-${index}`} src={current.image!} alt="" className="print-copy-page" />
+          ))}
+        </div>
+      ) : null}
+
       {current?.image ? (
         <div className="no-print souvenir-actions mt-3 px-5">
           <figure className="souvenir-qr">
@@ -253,27 +355,97 @@ export default function SharePage() {
               </p>
             </>
           ) : null}
+          {printLoaded && allowPrint ? (
+            <div className="souvenir-print" data-maxed={printsLeft <= 0 ? "true" : "false"}>
+              <div className="souvenir-print-head">
+                <p className="souvenir-print-title">
+                  <Pair en={copy.printHeading.en} fr={copy.printHeading.fr} />
+                </p>
+                <div className="souvenir-print-meta">
+                  <span>
+                    <Pair en={copy.printPaper.en} fr={copy.printPaper.fr} />
+                    {" · "}
+                    {printProfile.paperLabel}
+                  </span>
+                  <span>
+                    <Pair
+                      en={copy.printRemaining(printsLeft).en}
+                      fr={copy.printRemaining(printsLeft).fr}
+                    />
+                  </span>
+                </div>
+              </div>
+              {printsLeft > 0 ? (
+                <>
+                  <div className="souvenir-print-stepper" role="group" aria-label={copy.printCopies.fr}>
+                    <button
+                      className="btn btn-ghost souvenir-print-step"
+                      type="button"
+                      aria-label={copy.printLess.fr}
+                      disabled={printQty <= 1 || printing}
+                      onClick={() => setPrintQty((value) => Math.max(1, value - 1))}
+                    >
+                      −
+                    </button>
+                    <span className="souvenir-print-qty">
+                      <strong>{Math.min(printQty, printsLeft)}</strong>
+                      <span>
+                        <Pair en={copy.printCopies.en} fr={copy.printCopies.fr} />
+                      </span>
+                    </span>
+                    <button
+                      className="btn btn-ghost souvenir-print-step"
+                      type="button"
+                      aria-label={copy.printMore.fr}
+                      disabled={printQty >= printsLeft || printing}
+                      onClick={() => setPrintQty((value) => Math.min(printsLeft, value + 1))}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    className="btn btn-gold w-full"
+                    type="button"
+                    disabled={printing}
+                    onClick={() => void airPrint()}
+                  >
+                    {printing ? (
+                      <Pair en={copy.printBusy.en} fr={copy.printBusy.fr} />
+                    ) : (
+                      <>
+                        <Pair en={copy.print.en} fr={copy.print.fr} />
+                        {printQty > 1 ? ` · ${printQty}` : ""}
+                      </>
+                    )}
+                  </button>
+                  <p className="souvenir-print-hint">
+                    <Pair en={copy.printAirHint.en} fr={copy.printAirHint.fr} />
+                  </p>
+                </>
+              ) : (
+                <p className="souvenir-print-hint souvenir-print-maxed">
+                  <Pair en={copy.printMaxed.en} fr={copy.printMaxed.fr} />
+                </p>
+              )}
+              {printNote ? <p className="souvenir-print-hint souvenir-print-error">{printNote}</p> : null}
+            </div>
+          ) : null}
           <form onSubmit={sendEmail} className="souvenir-mail">
             <input className="field" type="email" required placeholder={copy.email.fr} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            <button className="btn btn-gold w-full" type="submit">
+            <button className="btn btn-ghost w-full" type="submit">
               <Pair en={copy.mail.en} fr={copy.mail.fr} />
             </button>
             {mailNote ? <p className="text-xs text-[#c8a25a]">{mailNote}</p> : null}
           </form>
-          <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-ghost" type="button" onClick={() => window.print()}>
-              <Pair en={copy.print.en} fr={copy.print.fr} />
+          {desk ? (
+            <button className="btn btn-ghost w-full" type="button" onClick={() => void sharePrint()}>
+              <Pair en={copied ? copy.copied.en : copy.share.en} fr={copied ? copy.copied.fr : copy.share.fr} />
             </button>
-            {desk ? (
-              <button className="btn btn-ghost" type="button" onClick={() => void sharePrint()}>
-                <Pair en={copied ? copy.copied.en : copy.share.en} fr={copied ? copy.copied.fr : copy.share.fr} />
-              </button>
-            ) : (
-              <a className="btn btn-ghost" href={downloadUrl} download={SOCIAL_FILENAME}>
-                <Pair en={copy.keepShort.en} fr={copy.keepShort.fr} />
-              </a>
-            )}
-          </div>
+          ) : (
+            <a className="btn btn-ghost w-full" href={downloadUrl} download={SOCIAL_FILENAME}>
+              <Pair en={copy.keepShort.en} fr={copy.keepShort.fr} />
+            </a>
+          )}
           {video?.video ? (
             <a className="btn btn-ghost" href={filmDownload} download={FILM_FILENAME}>
               <Pair en={copy.keepFilm.en} fr={copy.keepFilm.fr} />

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { brandSchema } from "./brand-schema";
+import { printSettingsSchema } from "./print-profile";
 import { apiCopy } from "./studio-copy";
 
 export const registerSchema = z.object({
@@ -25,6 +26,9 @@ export const boothSchema = z.object({
   captureMode: z.enum(["camera_upload", "camera_only", "upload_only"]).default("camera_upload"),
   isActive: z.boolean().default(true),
   brand: brandSchema,
+  printSettings: printSettingsSchema.optional(),
+  /** Ops: re-compose branded stills at the active print profile */
+  restampPrints: z.boolean().optional(),
 });
 
 export const customerRegisterSchema = z.object({

@@ -1,6 +1,8 @@
-/** Instagram/Facebook feed portrait. Full frame stays inside this canvas. */
-export const SOCIAL_W = 1080;
-export const SOCIAL_H = 1350;
+import { ACTIVE_PRINT_PROFILE } from "./print-profile";
+
+/** Framed export / AirPrint canvas — driven by active print profile (SELPHY 4×6 by default). */
+export const SOCIAL_W = ACTIVE_PRINT_PROFILE.widthPx;
+export const SOCIAL_H = ACTIVE_PRINT_PROFILE.heightPx;
 export const SOCIAL_RATIO = SOCIAL_W / SOCIAL_H;
 export const SOCIAL_FILENAME = "chad-ai-portrait.jpg";
 export const FILM_FILENAME = "chad-ai-film.mp4";

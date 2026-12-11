@@ -5,6 +5,9 @@ import { jsonError } from "@/lib/errors";
 import { stampBoothPrints } from "@/lib/jobs";
 import { brandSchema } from "@/lib/brand-schema";
 import { resolveFeatures, writeAudit } from "@/lib/features";
+import { getBoothPrintProfile, mergePrintSettings } from "@/lib/print-settings";
+import { printProfileDto } from "@/lib/print-profile";
+import { restampBoothSouvenirs } from "@/lib/restamp";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -15,7 +18,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       where: { boothId: booth.id },
       include: { feature: true },
     });
-    return Response.json({ booth, features, boothFeatures });
+    const printProfile = await getBoothPrintProfile(booth);
+    return Response.json({
+      booth,
+      features,
+      boothFeatures,
+      printProfile: printProfileDto(printProfile),
+    });
   } catch (error) {
     return jsonError(error);
   }
@@ -31,6 +40,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       ...raw,
       brand: raw.brand ? brandSchema.parse(raw.brand) : undefined,
     });
+    const printSettings =
+      body.printSettings != null
+        ? mergePrintSettings(booth.printSettings, body.printSettings)
+        : undefined;
     const updated = await prisma.photobooth.update({
       where: { id: booth.id },
       data: {
@@ -44,9 +57,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         captureMode: body.captureMode,
         isActive: body.isActive,
         brand: body.brand ? JSON.stringify(body.brand) : undefined,
+        printSettings,
       },
     });
-    if (body.brand) {
+    let restamp: Awaited<ReturnType<typeof restampBoothSouvenirs>> | null = null;
+    const sizeChanged = Boolean(
+      body.printSettings &&
+        (body.printSettings.profileId != null ||
+          body.printSettings.widthPx != null ||
+          body.printSettings.heightPx != null),
+    );
+    if (body.restampPrints || sizeChanged) {
+      restamp = await restampBoothSouvenirs(updated, 24);
+    } else if (body.brand) {
       void stampBoothPrints(booth.id);
     }
     await writeAudit({
@@ -54,9 +77,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       action: "booth.update",
       entityType: "photobooth",
       entityId: booth.id,
-      meta: body,
+      meta: { ...body, restamp },
     });
-    return Response.json({ booth: updated });
+    const printProfile = await getBoothPrintProfile(updated);
+    return Response.json({
+      booth: updated,
+      printProfile: printProfileDto(printProfile),
+      restamp,
+    });
   } catch (error) {
     return jsonError(error);
   }

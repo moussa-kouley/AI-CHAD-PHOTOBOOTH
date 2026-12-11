@@ -3,6 +3,8 @@ import { env } from "@/lib/env";
 import { BRAND } from "@/lib/brand";
 import { copy } from "@/lib/kiosk-copy";
 import { readEventSession } from "@/lib/event-guest";
+import { ACTIVE_PRINT_PROFILE } from "@/lib/print-profile";
+import { getBoothPrintProfileByToken } from "@/lib/print-settings";
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -14,6 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   let title = copy.entering.fr;
   let image: string | undefined;
+  let width = ACTIVE_PRINT_PROFILE.widthPx;
+  let height = ACTIVE_PRINT_PROFILE.heightPx;
 
   const local = await readEventSession(token);
   if (local) {
@@ -21,6 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const still = photo?.brandedPath || photo?.outputPath;
     image = still ? abs(`/api/media/${still}`) : undefined;
     title = photo?.promptTitle || title;
+    try {
+      const profile = await getBoothPrintProfileByToken(local.booth.publicToken);
+      width = profile.widthPx;
+      height = profile.heightPx;
+    } catch {
+      /* env/default profile */
+    }
   }
 
   const description = copy.defaultSubtitle.fr;
@@ -36,7 +47,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       siteName: BRAND.name,
       url,
-      images: image ? [{ url: image, width: 1080, height: 1350, type: "image/jpeg", alt: title }] : [],
+      images: image
+        ? [
+            {
+              url: image,
+              width,
+              height,
+              type: "image/jpeg",
+              alt: title,
+            },
+          ]
+        : [],
     },
     twitter: {
       card: "summary_large_image",

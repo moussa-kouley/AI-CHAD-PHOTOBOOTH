@@ -5,16 +5,15 @@ import sharp from "sharp";
 import QRCode from "qrcode";
 import { DARY_DATES_SHORT, DARY_EDITION } from "./dary-agenda";
 import { DARY_COLORS, DARY_LOGO_BOX, DARY_PHOTO_HOLE, DARY_QR_BOX } from "./dary-poster-box";
+import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
 
-const W = 1200;
-const H = 1600;
 const BRAND_FILE = path.join(process.cwd(), "public/brand/dary-festival.jpg");
 
 function escapeXml(value: string) {
   return value.replace(/[<>&'"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[ch] || ch);
 }
 
-function holePx() {
+function holePx(W: number, H: number) {
   const left = Math.round(DARY_PHOTO_HOLE.left * W);
   const top = Math.round(DARY_PHOTO_HOLE.top * H);
   const width = Math.round(DARY_PHOTO_HOLE.width * W);
@@ -22,7 +21,7 @@ function holePx() {
   return { left, top, width, height };
 }
 
-function logoPx() {
+function logoPx(W: number, H: number) {
   const width = Math.round(DARY_LOGO_BOX.width * W);
   const left = Math.round(DARY_LOGO_BOX.left * W);
   const top = Math.round(DARY_LOGO_BOX.top * H);
@@ -30,7 +29,7 @@ function logoPx() {
 }
 
 /** Yellow festival plate + professional rectangular frame matte. */
-function plateSvg(region?: string) {
+function plateSvg(W: number, H: number, region?: string) {
   const { yellow, yellowDeep, navy, red, ivory, ink } = DARY_COLORS;
   const place = escapeXml(region || "Festival DARY");
   const dates = escapeXml(DARY_DATES_SHORT);
@@ -38,15 +37,17 @@ function plateSvg(region?: string) {
   const qrSize = Math.round(DARY_QR_BOX.size * W);
   const qrLeft = Math.round(W - DARY_QR_BOX.right * W - qrSize);
   const footerY = H - Math.round(DARY_QR_BOX.bottom * H) - qrSize;
-  const { left, top, width, height } = holePx();
+  const { left, top, width, height } = holePx(W, H);
   const matte = 18;
   const outer = 8;
+  const motifStepX = Math.max(200, Math.round(W / 4.2));
+  const motifStepY = Math.max(180, Math.round(H / 6.4));
 
   const motifs = Array.from({ length: 24 }, (_, i) => {
     const col = i % 4;
     const row = Math.floor(i / 4);
-    const x = 90 + col * 280;
-    const y = 110 + row * 250;
+    const x = Math.round(W * 0.075) + col * motifStepX;
+    const y = Math.round(H * 0.07) + row * motifStepY;
     const kind = i % 3;
     if (kind === 0) {
       return `<g opacity="0.07" fill="${navy}" transform="translate(${x},${y})">
@@ -127,12 +128,19 @@ async function brandMark(size: number) {
     .toBuffer();
 }
 
-export async function composeDaryPoster(photo: Buffer, shareUrl?: string, region?: string) {
-  const hole = holePx();
-  const logo = logoPx();
+export async function composeDaryPoster(
+  photo: Buffer,
+  shareUrl?: string,
+  region?: string,
+  printProfile: PrintProfile = ACTIVE_PRINT_PROFILE,
+) {
+  const W = printProfile.widthPx;
+  const H = printProfile.heightPx;
+  const hole = holePx(W, H);
+  const logo = logoPx(W, H);
 
   const [plate, guest, brand] = await Promise.all([
-    sharp(plateSvg(region)).png().toBuffer(),
+    sharp(plateSvg(W, H, region)).png().toBuffer(),
     framedGuest(photo, hole.width, hole.height),
     brandMark(logo.width),
   ]);

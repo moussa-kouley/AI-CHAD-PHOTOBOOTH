@@ -37,6 +37,12 @@ Project → **Settings** → **Environment Variables** → Production:
 | `SUPABASE_DB_PASSWORD_B64` | optional |
 | `SUPER_ADMIN_EMAIL` | optional |
 | `SUPER_ADMIN_PASSWORD` | optional |
+| `NEXT_PUBLIC_PRINT_PROFILE` | optional — `selphy-cp1500-4x6` (default) or `instagram-4x5` |
+| `NEXT_PUBLIC_PRINT_WIDTH_PX` / `NEXT_PUBLIC_PRINT_HEIGHT_PX` | optional pixel override |
+| `NEXT_PUBLIC_MAX_PRINTS_PER_SOUVENIR` | optional — default `3` (AirPrint copies per souvenir) |
+| `NEXT_PUBLIC_ALLOW_PRINT` | optional — `true`/`false` |
+
+Print size / AirPrint: defaults in `src/lib/print-profile.ts` (SELPHY CP1500 4×6). Per-booth overrides in Studio → booth → **Imprimante · SELPHY** (`photobooths.printSettings`). Souvenir quota via `sessions.printsRequested` + event session JSON. Migration: `20261211070000_print_settings.sql` (`npm run db:migrate` / `db:push`).
 
 Never commit `.env`. Do not paste secrets into chat.
 

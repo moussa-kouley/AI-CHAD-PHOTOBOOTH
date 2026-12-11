@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none" role="img" aria-label="Mascotte appareil">
+  <ellipse cx="80" cy="148" rx="42" ry="6" fill="#002664" opacity=".18"/>
+  <rect x="28" y="52" width="104" height="72" rx="18" fill="#FECB00"/>
+  <rect x="28" y="52" width="104" height="72" rx="18" stroke="#0b1220" stroke-width="4"/>
+  <rect x="44" y="38" width="40" height="18" rx="6" fill="#C8102E" stroke="#0b1220" stroke-width="3.5"/>
+  <circle cx="80" cy="88" r="28" fill="#fff"/>
+  <circle cx="80" cy="88" r="28" stroke="#0b1220" stroke-width="4"/>
+  <circle cx="80" cy="88" r="18" fill="#002664"/>
+  <circle cx="80" cy="88" r="10" fill="#7ec8ff"/>
+  <circle cx="74" cy="82" r="4" fill="#fff" opacity=".85"/>
+  <circle cx="118" cy="68" r="7" fill="#fff" stroke="#0b1220" stroke-width="3"/>
+  <path d="M52 118c8 10 48 10 56 0" stroke="#0b1220" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M58 72c4-6 10-8 14-4" stroke="#0b1220" stroke-width="3" stroke-linecap="round"/>
+  <path d="M88 72c4-6 10-8 14-4" stroke="#0b1220" stroke-width="3" stroke-linecap="round"/>
+  <rect x="34" y="58" width="14" height="8" rx="3" fill="#C8102E"/>
+  <rect x="112" y="100" width="12" height="8" rx="3" fill="#002664"/>
+</svg>

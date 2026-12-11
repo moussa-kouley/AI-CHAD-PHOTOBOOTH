@@ -13,6 +13,13 @@ import { LookBuilder } from "@/components/look-builder";
 import { brandSchema, parseBrand } from "@/lib/brand-schema";
 import { CAT_FR, copy } from "@/lib/kiosk-copy";
 import { studio } from "@/lib/studio-copy";
+import {
+  ACTIVE_PRINT_PROFILE,
+  PRINT_PROFILE_OPTIONS,
+  parsePrintSettings,
+  type PrintProfileId,
+  type PrintSettingsInput,
+} from "@/lib/print-profile";
 
 type Prompt = { id: string; title: string; category: string; scope?: string; body?: string };
 type Booth = {
@@ -25,6 +32,7 @@ type Booth = {
   promptMode: string;
   deliveryMode: string;
   brand: string;
+  printSettings?: string;
   selectedPrompts: string;
 };
 
@@ -57,6 +65,12 @@ export default function BoothEditorPage() {
   const [deliveryMode, setDeliveryMode] = useState("download");
   const [name, setName] = useState("");
   const [room, setRoom] = useState<"print" | "looks" | "night">("print");
+  const [printSettings, setPrintSettings] = useState<PrintSettingsInput>({
+    profileId: ACTIVE_PRINT_PROFILE.profileId,
+    maxPrintsPerSouvenir: ACTIVE_PRINT_PROFILE.maxPrintsPerSouvenir,
+    allowPrint: ACTIVE_PRINT_PROFILE.allowPrint,
+  });
+  const [restamping, setRestamping] = useState(false);
   const skipHydrate = useRef(true);
   const proofGen = useRef(0);
   const draft = useRef({
@@ -68,8 +82,9 @@ export default function BoothEditorPage() {
     captureMode: "camera_upload",
     promptMode: "user_chooses",
     deliveryMode: "download",
+    printSettings,
   });
-  draft.current = { name, selected, brand, isActive, videoEnabled, captureMode, promptMode, deliveryMode };
+  draft.current = { name, selected, brand, isActive, videoEnabled, captureMode, promptMode, deliveryMode, printSettings };
 
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const kioskUrl = booth ? `${origin}/kiosk/${booth.publicToken}` : "";
@@ -92,6 +107,18 @@ export default function BoothEditorPage() {
       setDeliveryMode(found.deliveryMode);
       setPrompts(promptData.prompts || []);
       setBrand(parseBrand(found.brand || "{}"));
+      const resolved = boothData.printProfile as
+        | { profileId?: PrintProfileId; maxPrintsPerSouvenir?: number; allowPrint?: boolean }
+        | undefined;
+      const stored = parsePrintSettings(found.printSettings || "{}");
+      setPrintSettings({
+        profileId: stored.profileId || resolved?.profileId || ACTIVE_PRINT_PROFILE.profileId,
+        maxPrintsPerSouvenir:
+          stored.maxPrintsPerSouvenir ??
+          resolved?.maxPrintsPerSouvenir ??
+          ACTIVE_PRINT_PROFILE.maxPrintsPerSouvenir,
+        allowPrint: stored.allowPrint ?? resolved?.allowPrint ?? ACTIVE_PRINT_PROFILE.allowPrint,
+      });
       try {
         setSelected(JSON.parse(found.selectedPrompts || "[]"));
       } catch {
@@ -122,6 +149,8 @@ export default function BoothEditorPage() {
     captureMode?: string;
     promptMode?: string;
     deliveryMode?: string;
+    printSettings?: PrintSettingsInput;
+    restampPrints?: boolean;
   }) {
     if (!booth || !ready) return false;
     setSaved(studio.dress.saving);
@@ -146,11 +175,41 @@ export default function BoothEditorPage() {
         deliveryMode: snap.deliveryMode,
         selectedPrompts: snap.selected,
         brand: parsedBrand.data,
+        printSettings: snap.printSettings,
+        restampPrints: overrides?.restampPrints || false,
       }),
     });
     const data = await response.json().catch(() => ({}));
-    setSaved(response.ok ? studio.dress.saved : data.error || studio.dress.saveFail);
+    if (response.ok && overrides?.restampPrints) {
+      setSaved(studio.dress.restampOk);
+    } else {
+      setSaved(
+        response.ok
+          ? overrides?.printSettings
+            ? studio.dress.printSaved
+            : studio.dress.saved
+          : data.error || studio.dress.saveFail,
+      );
+    }
     return response.ok;
+  }
+
+  function updatePrint(patch: PrintSettingsInput) {
+    const next = { ...printSettings, ...patch };
+    setPrintSettings(next);
+    draft.current = { ...draft.current, printSettings: next };
+    void persist({ printSettings: next });
+  }
+
+  async function restampFrames() {
+    if (!booth || restamping) return;
+    setRestamping(true);
+    try {
+      const ok = await persist({ printSettings, restampPrints: true });
+      if (!ok) setSaved(studio.dress.restampFail);
+    } finally {
+      setRestamping(false);
+    }
   }
 
   function setLooks(next: string[]) {
@@ -221,7 +280,10 @@ export default function BoothEditorPage() {
       const response = await fetch(`/api/booths/${booth.id}/preview`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand: draft.current.brand }),
+        body: JSON.stringify({
+          brand: draft.current.brand,
+          printSettings: draft.current.printSettings,
+        }),
       });
       if (gen !== proofGen.current) return;
       if (!response.ok) {
@@ -244,7 +306,18 @@ export default function BoothEditorPage() {
       void previewFrame();
     }, 480);
     return () => window.clearTimeout(id);
-  }, [ready, booth, room, brand.frame, brand.logoDataUrl, brand.primary, brand.signature, brand.showTitle, brand.eventName]);
+  }, [
+    ready,
+    booth,
+    room,
+    brand.frame,
+    brand.logoDataUrl,
+    brand.primary,
+    brand.signature,
+    brand.showTitle,
+    brand.eventName,
+    printSettings.profileId,
+  ]);
 
   const ink = brand.primary.startsWith("#") ? brand.primary : `#${brand.primary}`;
   const packs = [
@@ -380,6 +453,80 @@ export default function BoothEditorPage() {
                 </button>
               </div>
             </section>
+
+            <section className="plate studio-print-gear">
+              <p className="eyebrow">{studio.dress.selphy}</p>
+              <h2>{studio.dress.printProfile}</h2>
+              <p className="plate-lead">{studio.dress.selphyLead}</p>
+              <div className="mt-5 grid gap-4">
+                <div className="seg w-full">
+                  {PRINT_PROFILE_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      data-on={printSettings.profileId === option.id}
+                      onClick={() => updatePrint({ profileId: option.id })}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="studio-print-detail">
+                  {PRINT_PROFILE_OPTIONS.find((item) => item.id === printSettings.profileId)?.detail ||
+                    "1200×1800 · 10×15 cm · CP1500"}
+                </p>
+                <label className="field-wrap">
+                  <span>{studio.dress.maxPrints}</span>
+                  <input
+                    className="field"
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={printSettings.maxPrintsPerSouvenir ?? 3}
+                    onChange={(e) => {
+                      const value = Number.parseInt(e.target.value, 10);
+                      const maxPrintsPerSouvenir = Number.isFinite(value) ? Math.min(50, Math.max(0, value)) : 0;
+                      setPrintSettings((current) => ({ ...current, maxPrintsPerSouvenir }));
+                    }}
+                    onBlur={(e) => {
+                      const value = Number.parseInt(e.currentTarget.value, 10);
+                      const maxPrintsPerSouvenir = Number.isFinite(value) ? Math.min(50, Math.max(0, value)) : 0;
+                      updatePrint({ maxPrintsPerSouvenir });
+                    }}
+                  />
+                </label>
+                <label className="field-wrap">
+                  <span>{studio.dress.allowPrint}</span>
+                  <div className="seg w-full">
+                    <button
+                      type="button"
+                      data-on={printSettings.allowPrint !== false}
+                      onClick={() => updatePrint({ allowPrint: true })}
+                    >
+                      {studio.dress.allowPrintOn}
+                    </button>
+                    <button
+                      type="button"
+                      data-on={printSettings.allowPrint === false}
+                      onClick={() => updatePrint({ allowPrint: false })}
+                    >
+                      {studio.dress.allowPrintOff}
+                    </button>
+                  </div>
+                </label>
+                <div className="studio-print-restamp">
+                  <button
+                    className="btn btn-ghost w-full"
+                    type="button"
+                    disabled={restamping}
+                    onClick={() => void restampFrames()}
+                  >
+                    {restamping ? studio.dress.restamping : studio.dress.restamp}
+                  </button>
+                  <p className="studio-print-detail">{studio.dress.restampHint}</p>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       ) : null}
@@ -451,6 +598,12 @@ export default function BoothEditorPage() {
               <li data-on="true">
                 {FRAMES.find((item) => item.id === brand.frame)?.name || "Folio"}
                 <b>{studio.dress.print}</b>
+              </li>
+              <li data-on={printSettings.allowPrint !== false}>
+                {PRINT_PROFILE_OPTIONS.find((item) => item.id === printSettings.profileId)?.label || "SELPHY 4×6"}
+                {" · "}
+                {printSettings.maxPrintsPerSouvenir ?? 3}×
+                <b>{studio.dress.paperReady}</b>
               </li>
               <li data-on="true">
                 {selected.length ? studio.dress.nLooks(selected.length) : studio.dress.everyLook}

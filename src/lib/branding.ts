@@ -9,18 +9,23 @@ import { containStill } from "./contain-still";
 import { composeDaryPoster } from "./dary-poster";
 import { SOCIAL_H, SOCIAL_W } from "./social";
 import { BRAND } from "./brand";
+import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
 
 export { brandSchema, parseBrand, type BrandKit } from "./brand-schema";
 
+/** Framed still size — env/default print profile (booth may override via ComposeExtras). */
 export const FEED_SIZE = SOCIAL_W;
 export const LOOK_W = SOCIAL_W;
 export const LOOK_H = SOCIAL_H;
+export const PRINT_PAPER_LABEL = ACTIVE_PRINT_PROFILE.paperLabel;
 
 export type ComposeExtras = {
   themeTitle?: string;
   original?: Buffer;
   siblings?: Buffer[];
   dateLabel?: string;
+  /** Booth-resolved print canvas; defaults to ACTIVE_PRINT_PROFILE */
+  printProfile?: PrintProfile;
 };
 
 function hex(color: string) {
@@ -204,8 +209,9 @@ async function composeSocial(
   extras: ComposeExtras | undefined,
   theme: SocialTheme,
 ) {
-  const W = SOCIAL_W;
-  const H = SOCIAL_H;
+  const canvas = extras?.printProfile || ACTIVE_PRINT_PROFILE;
+  const W = canvas.widthPx;
+  const H = canvas.heightPx;
   const gold = hex(theme.gold);
   const event = brand.eventName || BRAND.name;
   const signature = clip(brand.signature || "", 42);
@@ -310,7 +316,7 @@ export async function composeBrandedStill(
   const frame = resolveFrame(brand.frame);
   const gold = hex(brand.primary);
   if (frame === "poster") {
-    return composeDaryPoster(input, shareUrl, extras?.themeTitle);
+    return composeDaryPoster(input, shareUrl, extras?.themeTitle, extras?.printProfile || ACTIVE_PRINT_PROFILE);
   }
   if (frame === "sparkle") {
     return composeSocial(input, brand, shareUrl, extras, {

@@ -1,8 +1,20 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandMark } from "@/components/brand-mark";
+import { HomeHeroMoments } from "@/components/home-hero-moments";
 import { HomeSessionCta } from "@/components/home-session-cta";
 import { BRAND } from "@/lib/brand";
+
+const GALLERY = [
+  { src: "/themes/nation.webp", title: "Nation" },
+  { src: "/themes/forum.webp", title: "Forum" },
+  { src: "/themes/harvest.webp", title: "Sahel" },
+  { src: "/themes/orbit.webp", title: "Orbit" },
+  { src: "/themes/hearth.webp", title: "Gala" },
+  { src: "/themes/signal.webp", title: "Signal" },
+  { src: "/themes/astro.webp", title: "Astro" },
+  { src: "/themes/flight.webp", title: "Vol" },
+] as const;
 
 export default async function HomePage({
   searchParams,
@@ -20,14 +32,16 @@ export default async function HomePage({
   }
 
   return (
-    <main className="saas-home">
+    <main className="saas-home saas-home-alive">
+      <span className="saas-flag" aria-hidden="true" />
+
       <header className="saas-bar">
         <BrandMark href="/" />
         <div className="saas-bar-end">
           <nav aria-label="Principal">
+            <a href="#moments">Moments</a>
             <a href="#produit">Produit</a>
             <a href="#portes">Accès</a>
-            <Link href="/register/guest">Clients</Link>
           </nav>
           <Link className="btn btn-gold saas-login" href="/login">
             Connexion
@@ -36,28 +50,102 @@ export default async function HomePage({
       </header>
 
       <section className="saas-hero" aria-label={BRAND.name}>
+        <HomeHeroMoments />
+
         <div className="saas-hero-stage" aria-hidden="true">
           <span className="saas-hero-orb saas-hero-orb-a" />
           <span className="saas-hero-orb saas-hero-orb-b" />
-          <span className="saas-hero-grid" />
+          <span className="saas-hero-orb saas-hero-orb-c" />
+          <span className="saas-confetti" />
         </div>
+
+        <img
+          className="saas-mascot saas-mascot-a"
+          src="/brand/mascot-camera.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="saas-mascot saas-mascot-b saas-mascot-round"
+          src="/brand/mascot-visor.jpg"
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="saas-mascot saas-mascot-photo"
+          src="/themes/hearth.webp"
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="saas-mascot saas-mascot-sticker"
+          src="/brand/mascot-camera.jpg"
+          alt=""
+          aria-hidden="true"
+        />
+
         <div className="saas-hero-copy">
-          <p className="saas-hero-kicker">Photobooth IA · built for events</p>
           <h1 className="saas-hero-brand">
-            <img src={`${BRAND.crest}?v=3`} alt={BRAND.short} className="saas-hero-logo" />
+            <img src={`${BRAND.crestDark}?v=3`} alt={BRAND.short} className="saas-hero-logo" />
             <span className="saas-hero-product">{BRAND.product}</span>
           </h1>
-          <p className="saas-hero-line">{BRAND.description}</p>
+          <p className="saas-hero-line">Gardez votre visage. Changez le lieu.</p>
+          <p className="saas-hero-sub">
+            Une nuit gala Sahel — booth IA, looks tchadiens, souvenirs en un clin d’œil.
+          </p>
           <div className="saas-hero-cta">
-            <Link className="btn btn-gold" href="/login">
-              Entrer
+            <Link className="btn btn-gold" href="/dary">
+              Entrer dans le booth
             </Link>
-            <Link className="btn btn-ghost" href="#produit">
-              Comment ça marche
+            <Link className="btn btn-ghost" href="#moments">
+              Voir les looks
             </Link>
           </div>
           <HomeSessionCta />
         </div>
+      </section>
+
+      <section id="moments" className="saas-alive" aria-label="Moments festifs">
+        <div className="saas-alive-head">
+          <p className="eyebrow">La scène</p>
+          <h2>Des moments qui bougent</h2>
+          <p>N’Djamena by night, dunes, forum, XR — le booth s’anime avant même le clic.</p>
+        </div>
+
+        <div className="saas-marquee" aria-hidden="true">
+          <div className="saas-marquee-track">
+            {[...GALLERY, ...GALLERY].map((shot, index) => (
+              <figure key={`${shot.src}-${index}`} className="saas-tile">
+                <img src={shot.src} alt="" />
+                <figcaption>{shot.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+
+        <ul className="saas-spark" aria-label="Ambiance">
+          <li>
+            <img src="/brand/mascot-visor.jpg" alt="" />
+            <div>
+              <strong>Mascotte visière</strong>
+              <span>L’esprit festival — sourire prêt pour le flash.</span>
+            </div>
+          </li>
+          <li>
+            <img src="/themes/nation-xr.webp" alt="" />
+            <div>
+              <strong>Nation XR</strong>
+              <span>Place de la Nation en version immersive.</span>
+            </div>
+          </li>
+          <li>
+            <img src="/brand/dary-festival.jpg" alt="" />
+            <div>
+              <strong>Festival DARY</strong>
+              <span>Bazin, or et tricolore sous les projecteurs.</span>
+            </div>
+          </li>
+        </ul>
       </section>
 
       <section id="produit" className="saas-band">
@@ -65,9 +153,8 @@ export default async function HomePage({
           <p className="eyebrow">Le produit</p>
           <h2>Des booths. Des looks. Des crédits. Zéro friction.</h2>
           <p>
-            Abbaly PhotoBooth est une plateforme multi-tenant : chaque studio gère ses kiosks,
-            ses cadres et son équipe. Le super admin pilote plans et features. Les invités capturent
-            sans compte.
+            Plateforme multi-tenant : chaque studio gère ses kiosks, ses cadres et son équipe.
+            Les invités capturent sans compte — looks, cadres et souvenirs en un passage.
           </p>
           <div className="saas-band-cta">
             <Link className="btn btn-gold" href="/login">
@@ -124,7 +211,9 @@ export default async function HomePage({
       </section>
 
       <footer className="saas-end">
-        <BrandMark href="/" compact />
+        <div className="saas-end-brand">
+          <BrandMark href="/" compact onDark />
+        </div>
         <p>
           <Link href="/login">Connexion</Link>
           {" · "}
