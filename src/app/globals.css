@@ -1311,9 +1311,10 @@ body:has(.home-dary) {
 }
 
 .home-bar .brand-mark {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.65rem;
+  /* Match home / BrandMark stack: logo above PHOTOBOOTH */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
   color: #f4ede2;
 }
 
@@ -2604,6 +2605,8 @@ section[data-look="true"] .scene-veil {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.65rem;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .dary-who-tile {
@@ -2991,6 +2994,33 @@ section[data-look="true"] .scene-veil {
   .dary-worlds-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  /* Step 1 who tiles — denser, less oversized on tablet */
+  .dary-who-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 40rem;
+  }
+
+  .dary-who-tile {
+    aspect-ratio: 3 / 4;
+  }
+
+  .dary-who-meta {
+    left: 0.42rem;
+    right: 0.42rem;
+    bottom: 0.42rem;
+    gap: 0.08rem;
+  }
+
+  .dary-who-meta em {
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+  }
+
+  .dary-who-meta strong {
+    font-size: clamp(0.98rem, 1.8vw, 1.28rem);
+  }
 }
 
 @media (max-width: 980px) {
@@ -3027,7 +3057,8 @@ section[data-look="true"] .scene-veil {
 
   .dary-who-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.45rem;
+    gap: 0.42rem;
+    max-width: 36rem;
   }
 
   .dary-looks-grid,
@@ -3039,6 +3070,22 @@ section[data-look="true"] .scene-veil {
 @media (max-width: 760px) {
   .dary-who-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.48rem;
+    max-width: 28rem;
+  }
+
+  .dary-who-tile {
+    aspect-ratio: 1 / 1;
+  }
+
+  /* Equal 2×2 — group stays a peer tile, not a full-width banner */
+  .dary-who-tile[data-who="group"] {
+    grid-column: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .dary-who-tile[data-who="group"] img {
+    object-position: center 28%;
   }
 
   .dary-booth-person-1 {
@@ -3063,6 +3110,44 @@ section[data-look="true"] .scene-veil {
   }
 }
 
+@media (max-width: 699px) {
+  .dary-who-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.42rem;
+    max-width: 22rem;
+  }
+
+  .dary-who-tile {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+  }
+
+  .dary-who-meta {
+    left: 0.38rem;
+    right: 0.38rem;
+    bottom: 0.38rem;
+  }
+
+  .dary-who-meta em {
+    font-size: 0.5rem;
+  }
+
+  .dary-who-meta strong {
+    font-size: 1.02rem;
+  }
+
+  /* Soften selected “kick” so big tiles don’t feel taller via shadow */
+  .dary-who-tile:hover,
+  .dary-who-tile:focus-visible,
+  .dary-who-tile[data-on="true"] {
+    box-shadow: 0 6px 0 rgba(254, 203, 0, 0.5);
+  }
+
+  .dary-who-tile[data-on="true"] {
+    box-shadow: 0 0 0 2px rgba(254, 203, 0, 0.35), 0 6px 0 rgba(200, 16, 46, 0.55);
+  }
+}
+
 @media (max-width: 640px) {
   .dary-hero-copy {
     padding-bottom: 1.6rem;
@@ -3073,19 +3158,6 @@ section[data-look="true"] .scene-veil {
     overflow-x: auto;
     flex-wrap: nowrap;
     padding-bottom: 0.35rem;
-  }
-
-  .dary-who-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .dary-who-tile[data-who="group"] {
-    grid-column: 1 / -1;
-    aspect-ratio: 16 / 7;
-  }
-
-  .dary-who-tile[data-who="group"] img {
-    object-position: center 30%;
   }
 
   .dary-pack-rail {
