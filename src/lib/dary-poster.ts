@@ -3,12 +3,12 @@ import { readFile } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
 import QRCode from "qrcode";
+import { posterFontAttrs, posterFontFaceCss } from "./canvas-fonts";
 import { DARY_DATES_SHORT, DARY_EDITION } from "./dary-agenda";
 import {
   DARY_COLORS,
   DARY_LOGO_BOX,
   DARY_LOGO_DRAFT_CAPTION,
-  DARY_LOGO_DRAFT_LABEL,
   DARY_PHOTO_HOLE,
   DARY_QR_BOX,
 } from "./dary-poster-box";
@@ -36,17 +36,27 @@ function logoPx(W: number, H: number) {
 }
 
 /** Yellow festival plate + professional rectangular frame matte. */
-function plateSvg(W: number, H: number, region?: string) {
+async function plateSvg(W: number, H: number, region?: string) {
   const { yellow, yellowDeep, navy, red, ivory, ink } = DARY_COLORS;
   const place = escapeXml(region || "Festival DARY");
   const dates = escapeXml(DARY_DATES_SHORT);
   const edition = escapeXml(DARY_EDITION);
+  const fontCss = await posterFontFaceCss();
+  const bold = posterFontAttrs(700);
+  const regular = posterFontAttrs(400);
+  const s = W / 1200;
+  // Print-forward hierarchy: Bold titles read at SELPHY 4×6 + phone thumbnails.
+  const fsPlace = Math.max(30, Math.round(36 * s));
+  const fsDates = Math.max(18, Math.round(22 * s));
+  const fsTag = Math.max(15, Math.round(18 * s));
+  const fsScan = Math.max(13, Math.round(15 * s));
+  const textX = Math.round(52 * s);
   const qrSize = Math.round(DARY_QR_BOX.size * W);
   const qrLeft = Math.round(W - DARY_QR_BOX.right * W - qrSize);
   const footerY = H - Math.round(DARY_QR_BOX.bottom * H) - qrSize;
   const { left, top, width, height } = holePx(W, H);
-  const matte = 18;
-  const outer = 8;
+  const matte = Math.max(14, Math.round(18 * s));
+  const outer = Math.max(6, Math.round(8 * s));
   const motifStepX = Math.max(200, Math.round(W / 4.2));
   const motifStepY = Math.max(180, Math.round(H / 6.4));
 
@@ -77,6 +87,7 @@ function plateSvg(W: number, H: number, region?: string) {
   return Buffer.from(`
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
+        <style type="text/css"><![CDATA[${fontCss}]]></style>
         <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${yellow}"/>
           <stop offset="100%" stop-color="${yellowDeep}"/>
@@ -84,10 +95,10 @@ function plateSvg(W: number, H: number, region?: string) {
       </defs>
       <rect width="${W}" height="${H}" fill="url(#wash)"/>
       ${motifs}
-      <rect x="0" y="0" width="${W}" height="14" fill="${navy}"/>
-      <rect x="0" y="14" width="${W}" height="8" fill="${red}"/>
-      <rect x="0" y="${H - 22}" width="${W}" height="8" fill="${red}"/>
-      <rect x="0" y="${H - 14}" width="${W}" height="14" fill="${navy}"/>
+      <rect x="0" y="0" width="${W}" height="${Math.round(14 * s)}" fill="${navy}"/>
+      <rect x="0" y="${Math.round(14 * s)}" width="${W}" height="${Math.round(8 * s)}" fill="${red}"/>
+      <rect x="0" y="${H - Math.round(22 * s)}" width="${W}" height="${Math.round(8 * s)}" fill="${red}"/>
+      <rect x="0" y="${H - Math.round(14 * s)}" width="${W}" height="${Math.round(14 * s)}" fill="${navy}"/>
 
       <!-- Professional photo matte: navy → ivory → red hairline -->
       <rect x="${left - matte - outer}" y="${top - matte - outer}" width="${width + (matte + outer) * 2}" height="${height + (matte + outer) * 2}" fill="${navy}"/>
@@ -95,12 +106,12 @@ function plateSvg(W: number, H: number, region?: string) {
       <rect x="${left - 5}" y="${top - 5}" width="${width + 10}" height="${height + 10}" fill="none" stroke="${red}" stroke-width="3"/>
       <rect x="${left}" y="${top}" width="${width}" height="${height}" fill="${yellowDeep}"/>
 
-      <text x="60" y="${footerY + 32}" fill="${ink}" font-size="28" letter-spacing="1" font-family="Helvetica, Arial, sans-serif" font-weight="700">${place}</text>
-      <text x="60" y="${footerY + 62}" fill="${navy}" font-size="17" letter-spacing="2" font-family="Helvetica, Arial, sans-serif">${dates}</text>
-      <text x="60" y="${footerY + 90}" fill="${red}" font-size="15" letter-spacing="1" font-family="Georgia, 'Times New Roman', serif">Notre Pays, nos merveilles · ${edition}</text>
+      <text x="${textX}" y="${footerY + Math.round(36 * s)}" fill="${ink}" font-size="${fsPlace}" letter-spacing="0.5" ${bold}>${place}</text>
+      <text x="${textX}" y="${footerY + Math.round(68 * s)}" fill="${navy}" font-size="${fsDates}" letter-spacing="1.5" ${bold}>${dates}</text>
+      <text x="${textX}" y="${footerY + Math.round(96 * s)}" fill="${red}" font-size="${fsTag}" letter-spacing="0.8" ${regular}>Notre Pays, nos merveilles · ${edition}</text>
       <rect x="${qrLeft - 12}" y="${footerY - 12}" width="${qrSize + 24}" height="${qrSize + 40}" rx="12" fill="${ivory}"/>
       <rect x="${qrLeft - 12}" y="${footerY - 12}" width="${qrSize + 24}" height="${qrSize + 40}" rx="12" fill="none" stroke="${navy}" stroke-width="3"/>
-      <text x="${qrLeft + qrSize / 2}" y="${footerY + qrSize + 20}" fill="${navy}" font-size="12" letter-spacing="2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700">SCANNEZ</text>
+      <text x="${qrLeft + qrSize / 2}" y="${footerY + qrSize + Math.round(22 * s)}" fill="${navy}" font-size="${fsScan}" letter-spacing="2.2" text-anchor="middle" ${bold}>SCANNEZ</text>
     </svg>`);
 }
 
@@ -117,6 +128,7 @@ async function framedGuest(photo: Buffer, width: number, height: number) {
     .toBuffer();
 }
 
+/** Crest only — draft mark lives under the logo, never over it. */
 async function brandMark(size: number) {
   const disk = await sharp(
     Buffer.from(`
@@ -127,37 +139,36 @@ async function brandMark(size: number) {
     .png()
     .toBuffer();
 
-  const crest = await sharp(await readFile(BRAND_FILE))
+  return sharp(await readFile(BRAND_FILE))
     .resize(size, size, { fit: "cover", kernel: sharp.kernel.lanczos3 })
     .ensureAlpha()
     .composite([{ input: disk, blend: "dest-in" }])
     .modulate({ saturation: 0.82, brightness: 1.02 })
     .png()
     .toBuffer();
-
-  const ribbonH = Math.max(18, Math.round(size * 0.2));
-  const fontSize = Math.max(11, Math.round(size * 0.11));
-  const draft = await sharp(
-    Buffer.from(`
-      <svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-        <g transform="rotate(-12 ${size / 2} ${size / 2})">
-          <rect x="${Math.round(size * 0.06)}" y="${Math.round(size * 0.52)}" width="${Math.round(size * 0.88)}" height="${ribbonH}" rx="4" fill="${DARY_COLORS.navy}" opacity="0.94"/>
-          <text x="50%" y="${Math.round(size * 0.52 + ribbonH * 0.68)}" text-anchor="middle" fill="${DARY_COLORS.ivory}" font-size="${fontSize}" font-weight="700" letter-spacing="2.5" font-family="Helvetica, Arial, sans-serif">${escapeXml(DARY_LOGO_DRAFT_LABEL)}</text>
-        </g>
-      </svg>`),
-  )
-    .png()
-    .toBuffer();
-
-  return sharp(crest).composite([{ input: draft }]).png().toBuffer();
 }
 
-function logoDraftCaptionSvg(W: number, H: number, logo: { left: number; top: number; width: number }) {
-  const fontSize = Math.max(11, Math.round(logo.width * 0.11));
-  const y = logo.top + logo.width + Math.round(fontSize * 1.15);
+/** Tiny discreet draft caption under the crest (does not cover artwork). */
+async function logoDraftCaptionSvg(W: number, H: number, logo: { left: number; top: number; width: number }) {
+  const fontCss = await posterFontFaceCss();
+  const fontSize = Math.max(9, Math.round(logo.width * 0.055));
+  const padX = Math.round(fontSize * 0.55);
+  const padY = Math.round(fontSize * 0.28);
+  const label = escapeXml(DARY_LOGO_DRAFT_CAPTION);
+  // Approximate label width for a centered pill under the crest
+  const approxW = Math.round(label.length * fontSize * 0.52 + padX * 2);
+  const pillH = Math.round(fontSize + padY * 2);
+  const cx = logo.left + logo.width / 2;
+  const y = logo.top + logo.width + Math.round(fontSize * 0.35);
+  const pillX = Math.round(cx - approxW / 2);
+  const pillY = y - fontSize + Math.round(padY * 0.2);
   return Buffer.from(`
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-      <text x="${logo.left + logo.width / 2}" y="${y}" text-anchor="middle" fill="${DARY_COLORS.navyDeep}" font-size="${fontSize}" font-weight="700" letter-spacing="0.6" font-family="Helvetica, Arial, sans-serif">${escapeXml(DARY_LOGO_DRAFT_CAPTION)}</text>
+      <defs>
+        <style type="text/css"><![CDATA[${fontCss}]]></style>
+      </defs>
+      <rect x="${pillX}" y="${pillY}" width="${approxW}" height="${pillH}" rx="${Math.round(pillH / 2)}" fill="${DARY_COLORS.ivory}" opacity="0.92"/>
+      <text x="${cx}" y="${y + Math.round(fontSize * 0.35)}" text-anchor="middle" fill="${DARY_COLORS.navyDeep}" font-size="${fontSize}" letter-spacing="0.4" ${posterFontAttrs(700)}>${label}</text>
     </svg>`);
 }
 
@@ -173,10 +184,10 @@ export async function composeDaryPoster(
   const logo = logoPx(W, H);
 
   const [plate, guest, brand, draftCaption] = await Promise.all([
-    sharp(plateSvg(W, H, region)).png().toBuffer(),
+    plateSvg(W, H, region).then((svg) => sharp(svg).png().toBuffer()),
     framedGuest(photo, hole.width, hole.height),
     brandMark(logo.width),
-    sharp(logoDraftCaptionSvg(W, H, logo)).png().toBuffer(),
+    logoDraftCaptionSvg(W, H, logo).then((svg) => sharp(svg).png().toBuffer()),
   ]);
 
   const layers: sharp.OverlayOptions[] = [

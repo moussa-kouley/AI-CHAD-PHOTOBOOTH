@@ -24,6 +24,32 @@ import {
   type DaryPack,
 } from "@/lib/dary-agenda";
 
+const WHO_COVER: Record<DaryAudience, string> = {
+  men: "/themes/dary/tibesti.jpg",
+  women: "/themes/dary/women/ndjamena.jpg",
+  kids: "/themes/dary/kids/parade.jpg",
+  group: "/themes/dary/group/ndjamena.jpg",
+};
+
+const PACK_COVER: Partial<Record<DaryPack, string>> = {
+  regions: "/themes/dary/ennedi.jpg",
+  chad: "/themes/dary/ndjamena.jpg",
+  africa: "/themes/dary/sara.jpg",
+  world: "/themes/dary/abeche.jpg",
+  scifi: "/themes/dary/scifi/tchadvr.jpg",
+  movies: "/themes/dary/moundou.jpg",
+  funny: "/themes/dary/guera.jpg",
+  original: "/themes/dary/charibaguirmi.jpg",
+  kids: "/themes/dary/kids/etoile.jpg",
+};
+
+const BOOTH_PEOPLE = [
+  { src: "/themes/dary/women/ndjamena.jpg", label: "Femme · N’Djamena" },
+  { src: "/themes/dary/tibesti.jpg", label: "Homme · Tibesti" },
+  { src: "/themes/dary/group/ndjamena.jpg", label: "Groupe" },
+  { src: "/themes/dary/kids/parade.jpg", label: "Enfant" },
+] as const;
+
 function lookHref(look: string, who: DaryAudience, pack: DaryPack, kind?: DaryGroupKind | null) {
   const base = `/kiosk/${EVENT_PUBLIC_TOKEN}?who=${encodeURIComponent(who)}&pack=${encodeURIComponent(pack)}&look=${encodeURIComponent(look)}`;
   return who === "group" && kind ? `${base}&kind=${encodeURIComponent(kind)}` : base;
@@ -35,6 +61,13 @@ function choiceHref(who: DaryAudience, pack: DaryPack, kind?: DaryGroupKind | nu
   return `${withKind}#choix`;
 }
 
+function whoHref(who: DaryAudience) {
+  return choiceHref(who, defaultPackForAudience(who), who === "group" ? "mix" : null).replace(
+    "#choix",
+    "#qui",
+  );
+}
+
 export default async function DaryGuestPage({
   searchParams,
 }: {
@@ -44,6 +77,7 @@ export default async function DaryGuestPage({
   const rawWho = typeof params.who === "string" ? params.who : "";
   const rawPack = typeof params.pack === "string" ? params.pack : "";
   const rawKind = typeof params.kind === "string" ? params.kind : "";
+  const hasWho = Boolean(parseDaryAudience(rawWho));
   const selectedWho = parseDaryAudience(rawWho) || "women";
   const selectedKind = resolveGroupKind(selectedWho, rawKind);
   const availablePacks = packsForAudience(selectedWho);
@@ -54,6 +88,7 @@ export default async function DaryGuestPage({
   const looks = templatesForPack(selectedPack);
   const whoLabel = audienceLabel(selectedWho, selectedKind);
   const packLabel = LOOK_PACKS.find((item) => item.id === selectedPack)?.title || "Looks";
+  const step = hasWho ? 2 : 1;
 
   return (
     <main className="home home-dary home-dary-kiosk">
@@ -89,121 +124,162 @@ export default async function DaryGuestPage({
             <span>{DARY_PLACE}</span>
           </p>
           <div className="dary-hero-cta">
-            <Link className="btn btn-gold" href="#qui">
-              Commencer
+            <Link className="btn btn-gold" href="#booth">
+              Voir le booth
             </Link>
-            <Link className="btn btn-ghost" href="/login">
-              Espace pro
+            <Link className="btn btn-ghost" href="#qui">
+              Choisir mon look
             </Link>
           </div>
         </div>
       </section>
 
-      <section id="qui" className="dary-pick">
-        <div className="dary-pick-head">
-          <p className="eyebrow">Étape 1</p>
-          <h2>Qui est sur la photo ?</h2>
-        </div>
-        <div className="dary-who-strip" role="list">
-          {DARY_AUDIENCES.map((item) => (
-            <Link
-              key={item.id}
-              className="dary-who-tap"
-              href={choiceHref(
-                item.id,
-                defaultPackForAudience(item.id),
-                item.id === "group" ? "mix" : null,
-              )}
-              data-who={item.id}
-              data-on={selectedWho === item.id ? "true" : undefined}
-              role="listitem"
-            >
-              <span className="dary-who-hint">{item.hint}</span>
-              <strong>{item.title}</strong>
-              <em>{item.titleEn}</em>
-            </Link>
-          ))}
-        </div>
-
-        {selectedWho === "group" ? (
-          <div className="dary-group-kinds" role="tablist" aria-label="Type de groupe">
-            <p className="dary-group-kinds-label">Quel groupe ?</p>
-            <div className="dary-pack-links">
-              {DARY_GROUP_KINDS.map((item) => (
-                <Link
-                  key={item.id}
-                  className="dary-audience-chip"
-                  href={choiceHref(selectedWho, selectedPack, item.id)}
-                  data-on={selectedKind === item.id ? "true" : undefined}
-                  title={item.blurb}
-                >
-                  {item.title}
-                </Link>
-              ))}
+      <section id="booth" className="dary-booth" aria-label="Photobooth">
+        <div className="dary-booth-stage">
+          <div className="dary-booth-people">
+            <div className="dary-booth-shell" aria-hidden="true">
+              <span className="dary-booth-top" />
+              <span className="dary-booth-flash" />
+              <span className="dary-booth-lens" />
+              <span className="dary-booth-stand" />
             </div>
-            <p className="dary-group-kinds-hint">
-              {DARY_GROUP_KINDS.find((item) => item.id === selectedKind)?.blurb ||
-                "Chaque personne garde son âge — habits différents selon le rôle."}
-            </p>
-          </div>
-        ) : null}
-      </section>
-
-      <section id="choix" className="dary-pick dary-pick-looks">
-        <div className="dary-pick-head">
-          <p className="eyebrow">
-            Étape 2 · {whoLabel} · {packLabel}
-          </p>
-          <h2>Choisissez un look</h2>
-          <p>
-            Les images sont des exemples de style (habits + lieu). Votre photo reste la seule source des personnes — on n’ajoute personne.
-          </p>
-        </div>
-
-        <div className="dary-pack-links" role="tablist" aria-label="Catégories">
-          {availablePacks.map((item) => (
-            <Link
-              key={item.id}
-              className="dary-audience-chip"
-              href={choiceHref(selectedWho, item.id, selectedKind)}
-              data-on={selectedPack === item.id ? "true" : undefined}
-            >
-              {item.title}
-            </Link>
-          ))}
-        </div>
-
-        <div className="dary-looks-grid">
-          {looks.map((item) => {
-            const cover = templateCover(item, selectedWho, selectedKind);
-            return (
-              <Link
-                key={item.slug}
-                className="dary-look-card"
-                href={lookHref(item.look, selectedWho, selectedPack, selectedKind)}
+            {BOOTH_PEOPLE.map((person, index) => (
+              <figure
+                key={person.src}
+                className={`dary-booth-person dary-booth-person-${index + 1}`}
               >
-                <div className="dary-look-media">
-                  <img
-                    src={`${cover}?v=groupmix2-${selectedWho}-${selectedKind || "solo"}`}
-                    alt=""
-                    style={{ objectPosition: item.portrait }}
-                  />
-                  <div className="dary-look-shade" aria-hidden="true" />
-                  <p className="dary-look-tag">{item.topic}</p>
-                </div>
-                <div className="dary-look-copy">
-                  <p className="dary-look-sample">Exemple</p>
-                  <h3>{item.title}</h3>
-                  <p>{item.blurb}</p>
-                  <span>
-                    {item.frameOnly ? "Cadre seulement" : `Créer · ${whoLabel}`}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+                <img src={person.src} alt="" />
+                <figcaption>{person.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="dary-booth-copy">
+            <p className="eyebrow">Le booth</p>
+            <h2>Prêts pour le flash</h2>
+            <p>
+              Exemples de looks — votre photo reste la seule source des personnes. Habits et lieu
+              changent ; les visages restent les vôtres.
+            </p>
+            <Link className="btn btn-gold" href="#qui">
+              C’est parti
+            </Link>
+          </div>
         </div>
       </section>
+
+      <div className="dary-flow" aria-label="Parcours look">
+        <ol className="dary-steps" aria-label="Étapes">
+          <li data-on={step >= 1 ? "true" : undefined} data-done={step > 1 ? "true" : undefined}>
+            <span>1</span>
+            Qui
+          </li>
+          <li data-on={step >= 2 ? "true" : undefined}>
+            <span>2</span>
+            Look
+          </li>
+          <li>
+            <span>3</span>
+            Photo
+          </li>
+        </ol>
+
+        <section id="qui" className="dary-pick dary-pick-who">
+          <div className="dary-pick-head">
+            <p className="eyebrow">Étape 1</p>
+            <h2>Qui est sur la photo ?</h2>
+          </div>
+          <div className="dary-who-grid" role="list">
+            {DARY_AUDIENCES.map((item) => (
+              <Link
+                key={item.id}
+                className="dary-who-tile"
+                href={whoHref(item.id)}
+                data-who={item.id}
+                data-on={selectedWho === item.id && hasWho ? "true" : undefined}
+                role="listitem"
+              >
+                <img src={WHO_COVER[item.id]} alt="" />
+                <span className="dary-who-veil" aria-hidden="true" />
+                <span className="dary-who-meta">
+                  <em>{item.hint}</em>
+                  <strong>{item.title}</strong>
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          {selectedWho === "group" && hasWho ? (
+            <div className="dary-group-kinds" role="tablist" aria-label="Type de groupe">
+              <p className="dary-group-kinds-label">Type de groupe</p>
+              <div className="dary-kind-row">
+                {DARY_GROUP_KINDS.map((item) => (
+                  <Link
+                    key={item.id}
+                    className="dary-kind-chip"
+                    href={choiceHref(selectedWho, selectedPack, item.id)}
+                    data-on={selectedKind === item.id ? "true" : undefined}
+                    title={item.blurb}
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+
+        <section id="choix" className="dary-pick dary-pick-looks">
+          <div className="dary-pick-head">
+            <p className="eyebrow">
+              Étape 2 · {whoLabel}
+              {hasWho ? ` · ${packLabel}` : ""}
+            </p>
+            <h2>Choisissez un look</h2>
+            <p>Exemples de style — on n’ajoute personne sur votre photo.</p>
+          </div>
+
+          <div className="dary-pack-rail" role="tablist" aria-label="Catégories">
+            {availablePacks.map((item) => (
+              <Link
+                key={item.id}
+                className="dary-pack-tile"
+                href={choiceHref(selectedWho, item.id, selectedKind)}
+                data-on={selectedPack === item.id ? "true" : undefined}
+              >
+                <img src={PACK_COVER[item.id] || "/themes/dary/ndjamena.jpg"} alt="" />
+                <span>{item.title}</span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="dary-looks-grid">
+            {looks.map((item) => {
+              const cover = templateCover(item, selectedWho, selectedKind);
+              return (
+                <Link
+                  key={item.slug}
+                  className="dary-look-card"
+                  href={lookHref(item.look, selectedWho, selectedPack, selectedKind)}
+                >
+                  <div className="dary-look-media">
+                    <img
+                      src={`${cover}?v=groupmix2-${selectedWho}-${selectedKind || "solo"}`}
+                      alt=""
+                      style={{ objectPosition: item.portrait }}
+                    />
+                    <div className="dary-look-shade" aria-hidden="true" />
+                    <p className="dary-look-tag">{item.topic}</p>
+                    <div className="dary-look-foot">
+                      <h3>{item.title}</h3>
+                      <span>{item.frameOnly ? "Cadre" : "Créer"}</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       <section className="dary-end dary-end-compact">
         <p className="dary-end-brand">DARY</p>

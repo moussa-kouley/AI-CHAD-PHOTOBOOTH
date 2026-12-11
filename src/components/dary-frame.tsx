@@ -2,7 +2,6 @@ import { DARY_DATES_SHORT } from "@/lib/dary-agenda";
 import {
   DARY_FACE_POSITION,
   DARY_LOGO_DRAFT_CAPTION,
-  DARY_LOGO_DRAFT_LABEL,
   daryLogoCss,
   daryPhotoHoleCss,
 } from "@/lib/dary-poster-box";
@@ -42,7 +41,6 @@ export function DaryFrame({
           alt=""
           draggable={false}
         />
-        <span className="dary-frame-brand-draft">{DARY_LOGO_DRAFT_LABEL}</span>
         <span className="dary-frame-brand-note">{DARY_LOGO_DRAFT_CAPTION}</span>
       </div>
       <p className="dary-frame-meta">

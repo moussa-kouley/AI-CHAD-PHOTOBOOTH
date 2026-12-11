@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
+  /** Keep poster TTFs + Dary crest in the serverless bundle (Sharp SVG text). */
+  outputFileTracingIncludes: {
+    "/*": ["./assets/fonts/**/*", "./public/brand/dary-festival.jpg"],
+    "/api/**/*": ["./assets/fonts/**/*", "./public/brand/dary-festival.jpg"],
+  },
   allowedDevOrigins: lanDevOrigins(),
   images: {
     remotePatterns: [

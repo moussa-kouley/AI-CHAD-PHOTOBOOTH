@@ -39,6 +39,7 @@ export default async function HomePage({
         <BrandMark href="/" />
         <div className="saas-bar-end">
           <nav aria-label="Principal">
+            <a href="#booth">Booth</a>
             <a href="#moments">Moments</a>
             <a href="#produit">Produit</a>
             <a href="#portes">Accès</a>
@@ -102,6 +103,38 @@ export default async function HomePage({
             </Link>
           </div>
           <HomeSessionCta />
+        </div>
+      </section>
+
+      <section id="booth" className="saas-booth" aria-label="Photobooth">
+        <div className="saas-booth-stage">
+          <div className="saas-booth-people" aria-hidden="true">
+            <figure className="saas-booth-person saas-booth-person-a">
+              <img src="/themes/dary/women/ndjamena.jpg" alt="" />
+            </figure>
+            <figure className="saas-booth-person saas-booth-person-b">
+              <img src="/themes/dary/tibesti.jpg" alt="" />
+            </figure>
+            <figure className="saas-booth-person saas-booth-person-c">
+              <img src="/themes/dary/group/ndjamena.jpg" alt="" />
+            </figure>
+            <div className="saas-booth-machine">
+              <span className="saas-booth-hood" />
+              <span className="saas-booth-flash" />
+              <span className="saas-booth-lens" />
+            </div>
+          </div>
+          <div className="saas-booth-copy">
+            <p className="eyebrow">Le booth</p>
+            <h2>Debout devant l’objectif</h2>
+            <p>
+              Amis, famille, solo — le flash est prêt. Gardez votre visage, changez le lieu en un
+              clin d’œil.
+            </p>
+            <Link className="btn btn-gold" href="/dary#booth">
+              Essayer la démo DARY
+            </Link>
+          </div>
         </div>
       </section>
 

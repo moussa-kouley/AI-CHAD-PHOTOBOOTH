@@ -31,11 +31,11 @@ export const DARY_LOGO_BOX = {
 } as const;
 
 /**
- * Festival crest is not licensed yet — keep a clear guest-facing draft mark
- * on every frame surface that shows it.
+ * Festival crest is not licensed yet — tiny guest-facing draft mark
+ * beside/under the crest (never covering the artwork).
  */
-export const DARY_LOGO_DRAFT_LABEL = "EXEMPLE";
-export const DARY_LOGO_DRAFT_CAPTION = "Logo à titre d'exemple";
+export const DARY_LOGO_DRAFT_LABEL = "exemple";
+export const DARY_LOGO_DRAFT_CAPTION = "logo à titre d'exemple";
 
 export const DARY_FACE_POSITION = "center 22%";
 
