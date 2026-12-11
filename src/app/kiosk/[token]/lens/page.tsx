@@ -6,7 +6,7 @@ import { keepScreenAwake, pulse } from "@/lib/feel";
 import { iceConfig, openLensEvents, postLens, postLensShot, type LensPacket } from "@/lib/lens-client";
 import { snapPortrait } from "@/lib/snap";
 import { Pair, copy } from "@/lib/kiosk-copy";
-import { canUseCamera, openUserMedia } from "@/lib/camera";
+import { openUserMedia } from "@/lib/camera";
 
 export default function LensPage() {
   const { token } = useParams<{ token: string }>();

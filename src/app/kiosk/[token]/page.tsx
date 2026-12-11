@@ -95,7 +95,7 @@ function KioskDesk() {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [online, setOnline] = useState(true);
-  const [queued, setQueued] = useState(0);
+  const [, setQueued] = useState(0);
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const [count, setCount] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
@@ -104,7 +104,7 @@ function KioskDesk() {
   const [lensQr, setLensQr] = useState("");
   const [askLens, setAskLens] = useState(false);
   const [camReady, setCamReady] = useState(false);
-  const [camDenied, setCamDenied] = useState(false);
+  const [, setCamDenied] = useState(false);
   const [camArmed, setCamArmed] = useState(false);
   const [camFail, setCamFail] = useState<CamFail | null>(null);
   const [camOpening, setCamOpening] = useState(false);

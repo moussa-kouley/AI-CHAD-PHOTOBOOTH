@@ -19,15 +19,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     const stream = new ReadableStream({
       start(controller) {
         let closed = false;
-        let ping: ReturnType<typeof setInterval> | undefined;
-        let softClose: ReturnType<typeof setTimeout> | undefined;
         let stop: () => void = () => {};
+        const timers: {
+          ping?: ReturnType<typeof setInterval>;
+          softClose?: ReturnType<typeof setTimeout>;
+        } = {};
 
         const close = () => {
           if (closed) return;
           closed = true;
-          if (ping) clearInterval(ping);
-          if (softClose) clearTimeout(softClose);
+          if (timers.ping) clearInterval(timers.ping);
+          if (timers.softClose) clearTimeout(timers.softClose);
           stop();
           try {
             controller.close();
@@ -50,15 +52,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
           // closed immediately
         }
         stop = subscribe(token, role, send);
-        ping = setInterval(() => {
+        timers.ping = setInterval(() => {
           if (closed) return;
           try {
             controller.enqueue(encoder.encode(":ping\n\n"));
           } catch {
-            if (ping) clearInterval(ping);
+            if (timers.ping) clearInterval(timers.ping);
           }
         }, 15000);
-        softClose = setTimeout(() => {
+        timers.softClose = setTimeout(() => {
           // Soft-close before Vercel hard-timeout so clients reconnect cleanly.
           if (!closed) {
             try {

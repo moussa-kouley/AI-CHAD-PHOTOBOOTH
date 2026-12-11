@@ -5,6 +5,7 @@ import sharp from "sharp";
  * Do not run this on the guest original.
  */
 export async function polishStill(input: Buffer, _mode: "booth" | "finish" = "finish") {
+  void _mode;
   const image = sharp(input, { failOn: "none" }).rotate();
   const meta = await image.metadata();
   const longEdge = Math.max(meta.width || 0, meta.height || 0);

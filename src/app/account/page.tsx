@@ -56,7 +56,6 @@ export default function AccountPage() {
                 <div className="panel-thumb-row">
                   {s.generations.map((g) =>
                     g.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img key={g.id} src={g.image} alt={g.title} className="panel-thumb" />
                     ) : (
                       <span key={g.id} className="panel-muted">{g.status}</span>
