@@ -2,8 +2,8 @@
 
 ## Tablet booth (after deploy)
 
-Open: `https://YOUR-DOMAIN/kiosk/dary2026`  
-(PWA starts at `/kiosk/dary2026`.)
+Live now: **https://ai-chad-photobooth.vercel.app/kiosk/dary2026**  
+(PWA `start_url` is `/kiosk/dary2026`. After a custom domain, update `APP_URL` and use that host.)
 
 ---
 
