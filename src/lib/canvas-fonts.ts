@@ -1,48 +1,118 @@
 import "server-only";
-import { readFile } from "fs/promises";
-import path from "path";
+import { parse, type Font } from "opentype.js";
+import { NOTO_SANS_BOLD_B64, NOTO_SANS_REGULAR_B64 } from "./poster-font-data";
 
 /**
- * Bundled TTFs for Sharp/librsvg SVG text.
- * Vercel/serverless images have no Helvetica/Arial/Georgia — without an
- * embedded @font-face, every glyph becomes tofu (□□□).
+ * Poster text as SVG `<path>` outlines (opentype.js).
  *
- * Base64 embed is required when Sharp parses SVG from a Buffer.
- * Regular + Bold latin subsets keep SVG payloads small while print titles read strong.
+ * Sharp on Vercel uses librsvg, which does **not** honor CSS `@font-face`
+ * data-URI fonts — every `<text>` glyph becomes tofu (□□□). Outlining
+ * glyphs at compose time needs no system fonts at raster time.
+ *
+ * Font bytes are embedded in `poster-font-data.ts` so the serverless
+ * bundle never depends on `outputFileTracingIncludes` / cwd fonts.
  */
-const FONT_DIR = path.join(process.cwd(), "assets/fonts");
-const REGULAR = path.join(FONT_DIR, "NotoSans-Regular.ttf");
-const BOLD = path.join(FONT_DIR, "NotoSans-Bold.ttf");
 
-export const POSTER_FONT_FAMILY = "PosterSans";
-
-let faceCssPromise: Promise<string> | null = null;
-
-async function faceRule(filePath: string, weight: number) {
-  const b64 = (await readFile(filePath)).toString("base64");
-  return `@font-face{font-family:'${POSTER_FONT_FAMILY}';src:url('data:font/ttf;base64,${b64}') format('truetype');font-weight:${weight};font-style:normal;}`;
+function fontFromB64(b64: string): Font {
+  const buf = Buffer.from(b64, "base64");
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  return parse(ab);
 }
 
-/** CSS `@font-face` rules to inject inside SVG `<defs><style>…</style></defs>`. */
-export async function posterFontFaceCss() {
-  if (!faceCssPromise) {
-    faceCssPromise = (async () => {
-      const faces = [await faceRule(REGULAR, 400)];
-      try {
-        faces.push(await faceRule(BOLD, 700));
-      } catch {
-        // Fall back: register Regular as 700 so glyphs still paint.
-        faces.push(await faceRule(REGULAR, 700));
-      }
-      return faces.join("");
-    })().catch((err) => {
-      faceCssPromise = null;
-      throw err;
-    });
+let regular: Font | null = null;
+let bold: Font | null = null;
+
+function regularFont(): Font {
+  if (!regular) regular = fontFromB64(NOTO_SANS_REGULAR_B64);
+  return regular;
+}
+
+function boldFont(): Font {
+  if (!bold) {
+    try {
+      bold = fontFromB64(NOTO_SANS_BOLD_B64);
+    } catch {
+      bold = regularFont();
+    }
   }
-  return faceCssPromise;
+  return bold;
 }
 
-export function posterFontAttrs(weight: 400 | 700 = 400) {
-  return `font-family="${POSTER_FONT_FAMILY}, Helvetica, Arial, sans-serif" font-weight="${weight}"`;
+export type PosterTextOpts = {
+  text: string;
+  x: number;
+  y: number;
+  fontSize: number;
+  fill: string;
+  weight?: 400 | 700;
+  letterSpacing?: number;
+  /** SVG text-anchor equivalent */
+  anchor?: "start" | "middle" | "end";
+};
+
+function glyphAdvance(font: Font, ch: string, fontSize: number) {
+  const glyph = font.charToGlyph(ch);
+  const units = glyph.advanceWidth ?? font.unitsPerEm * 0.5;
+  return (units / font.unitsPerEm) * fontSize;
+}
+
+function measureWidth(font: Font, text: string, fontSize: number, letterSpacing: number) {
+  let width = 0;
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    width += glyphAdvance(font, chars[i]!, fontSize);
+    if (i < chars.length - 1) width += letterSpacing;
+  }
+  return width;
+}
+
+/**
+ * Returns a single filled `<path>` for the string (no `<text>`, no fonts at SVG parse).
+ */
+export async function posterTextPath(opts: PosterTextOpts): Promise<string> {
+  const {
+    text,
+    y,
+    fontSize,
+    fill,
+    weight = 400,
+    letterSpacing = 0,
+    anchor = "start",
+  } = opts;
+  if (!text) return "";
+
+  const font = weight >= 700 ? boldFont() : regularFont();
+  const total = measureWidth(font, text, fontSize, letterSpacing);
+  let x = opts.x;
+  if (anchor === "middle") x -= total / 2;
+  else if (anchor === "end") x -= total;
+
+  const parts: string[] = [];
+  const chars = [...text];
+  for (let i = 0; i < chars.length; i++) {
+    const glyph = font.charToGlyph(chars[i]!);
+    const pathData = glyph.getPath(x, y, fontSize).toPathData(2);
+    if (pathData) parts.push(pathData);
+    x += glyphAdvance(font, chars[i]!, fontSize) + letterSpacing;
+  }
+
+  if (!parts.length) return "";
+  return `<path fill="${fill}" d="${parts.join(" ")}"/>`;
+}
+
+/** Advance width for layout helpers (centered pills, etc.). */
+export async function posterTextWidth(
+  text: string,
+  fontSize: number,
+  weight: 400 | 700 = 400,
+  letterSpacing = 0,
+) {
+  const font = weight >= 700 ? boldFont() : regularFont();
+  return measureWidth(font, text, fontSize, letterSpacing);
+}
+
+/** Warm fonts at cold start so first compose doesn't pay parse cost mid-request. */
+export async function preloadPosterFonts() {
+  regularFont();
+  boldFont();
 }

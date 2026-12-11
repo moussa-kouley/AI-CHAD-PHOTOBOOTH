@@ -3,7 +3,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
 import QRCode from "qrcode";
-import { posterFontAttrs, posterFontFaceCss } from "./canvas-fonts";
+import { posterTextPath, posterTextWidth, preloadPosterFonts } from "./canvas-fonts";
 import { DARY_DATES_SHORT, DARY_EDITION } from "./dary-agenda";
 import {
   DARY_COLORS,
@@ -15,10 +15,6 @@ import {
 import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
 
 const BRAND_FILE = path.join(process.cwd(), "public/brand/dary-festival.jpg");
-
-function escapeXml(value: string) {
-  return value.replace(/[<>&'"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[ch] || ch);
-}
 
 function holePx(W: number, H: number) {
   const left = Math.round(DARY_PHOTO_HOLE.left * W);
@@ -38,12 +34,10 @@ function logoPx(W: number, H: number) {
 /** Yellow festival plate + professional rectangular frame matte. */
 async function plateSvg(W: number, H: number, region?: string) {
   const { yellow, yellowDeep, navy, red, ivory, ink } = DARY_COLORS;
-  const place = escapeXml(region || "Festival DARY");
-  const dates = escapeXml(DARY_DATES_SHORT);
-  const edition = escapeXml(DARY_EDITION);
-  const fontCss = await posterFontFaceCss();
-  const bold = posterFontAttrs(700);
-  const regular = posterFontAttrs(400);
+  const place = region || "Festival DARY";
+  const dates = DARY_DATES_SHORT;
+  const tagline = `Notre Pays, nos merveilles · ${DARY_EDITION}`;
+  await preloadPosterFonts();
   const s = W / 1200;
   // Print-forward hierarchy: Bold titles read at SELPHY 4×6 + phone thumbnails.
   const fsPlace = Math.max(30, Math.round(36 * s));
@@ -84,10 +78,26 @@ async function plateSvg(W: number, H: number, region?: string) {
     </g>`;
   }).join("");
 
+  // Glyph outlines — librsvg never needs fonts (fixes Vercel tofu □□□).
+  const [placePath, datesPath, tagPath, scanPath] = await Promise.all([
+    posterTextPath({ text: place, x: textX, y: footerY + Math.round(36 * s), fontSize: fsPlace, fill: ink, weight: 700, letterSpacing: 0.5 }),
+    posterTextPath({ text: dates, x: textX, y: footerY + Math.round(68 * s), fontSize: fsDates, fill: navy, weight: 700, letterSpacing: 1.5 }),
+    posterTextPath({ text: tagline, x: textX, y: footerY + Math.round(96 * s), fontSize: fsTag, fill: red, weight: 400, letterSpacing: 0.8 }),
+    posterTextPath({
+      text: "SCANNEZ",
+      x: qrLeft + qrSize / 2,
+      y: footerY + qrSize + Math.round(22 * s),
+      fontSize: fsScan,
+      fill: navy,
+      weight: 700,
+      letterSpacing: 2.2,
+      anchor: "middle",
+    }),
+  ]);
+
   return Buffer.from(`
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <style type="text/css"><![CDATA[${fontCss}]]></style>
         <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${yellow}"/>
           <stop offset="100%" stop-color="${yellowDeep}"/>
@@ -106,12 +116,12 @@ async function plateSvg(W: number, H: number, region?: string) {
       <rect x="${left - 5}" y="${top - 5}" width="${width + 10}" height="${height + 10}" fill="none" stroke="${red}" stroke-width="3"/>
       <rect x="${left}" y="${top}" width="${width}" height="${height}" fill="${yellowDeep}"/>
 
-      <text x="${textX}" y="${footerY + Math.round(36 * s)}" fill="${ink}" font-size="${fsPlace}" letter-spacing="0.5" ${bold}>${place}</text>
-      <text x="${textX}" y="${footerY + Math.round(68 * s)}" fill="${navy}" font-size="${fsDates}" letter-spacing="1.5" ${bold}>${dates}</text>
-      <text x="${textX}" y="${footerY + Math.round(96 * s)}" fill="${red}" font-size="${fsTag}" letter-spacing="0.8" ${regular}>Notre Pays, nos merveilles · ${edition}</text>
+      ${placePath}
+      ${datesPath}
+      ${tagPath}
       <rect x="${qrLeft - 12}" y="${footerY - 12}" width="${qrSize + 24}" height="${qrSize + 40}" rx="12" fill="${ivory}"/>
       <rect x="${qrLeft - 12}" y="${footerY - 12}" width="${qrSize + 24}" height="${qrSize + 40}" rx="12" fill="none" stroke="${navy}" stroke-width="3"/>
-      <text x="${qrLeft + qrSize / 2}" y="${footerY + qrSize + Math.round(22 * s)}" fill="${navy}" font-size="${fsScan}" letter-spacing="2.2" text-anchor="middle" ${bold}>SCANNEZ</text>
+      ${scanPath}
     </svg>`);
 }
 
@@ -150,25 +160,31 @@ async function brandMark(size: number) {
 
 /** Tiny discreet draft caption under the crest (does not cover artwork). */
 async function logoDraftCaptionSvg(W: number, H: number, logo: { left: number; top: number; width: number }) {
-  const fontCss = await posterFontFaceCss();
   const fontSize = Math.max(9, Math.round(logo.width * 0.055));
   const padX = Math.round(fontSize * 0.55);
   const padY = Math.round(fontSize * 0.28);
-  const label = escapeXml(DARY_LOGO_DRAFT_CAPTION);
-  // Approximate label width for a centered pill under the crest
-  const approxW = Math.round(label.length * fontSize * 0.52 + padX * 2);
+  const label = DARY_LOGO_DRAFT_CAPTION;
+  const labelW = await posterTextWidth(label, fontSize, 700, 0.4);
+  const approxW = Math.round(labelW + padX * 2);
   const pillH = Math.round(fontSize + padY * 2);
   const cx = logo.left + logo.width / 2;
   const y = logo.top + logo.width + Math.round(fontSize * 0.35);
   const pillX = Math.round(cx - approxW / 2);
   const pillY = y - fontSize + Math.round(padY * 0.2);
+  const labelPath = await posterTextPath({
+    text: label,
+    x: cx,
+    y: y + Math.round(fontSize * 0.35),
+    fontSize,
+    fill: DARY_COLORS.navyDeep,
+    weight: 700,
+    letterSpacing: 0.4,
+    anchor: "middle",
+  });
   return Buffer.from(`
     <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <style type="text/css"><![CDATA[${fontCss}]]></style>
-      </defs>
       <rect x="${pillX}" y="${pillY}" width="${approxW}" height="${pillH}" rx="${Math.round(pillH / 2)}" fill="${DARY_COLORS.ivory}" opacity="0.92"/>
-      <text x="${cx}" y="${y + Math.round(fontSize * 0.35)}" text-anchor="middle" fill="${DARY_COLORS.navyDeep}" font-size="${fontSize}" letter-spacing="0.4" ${posterFontAttrs(700)}>${label}</text>
+      ${labelPath}
     </svg>`);
 }
 
