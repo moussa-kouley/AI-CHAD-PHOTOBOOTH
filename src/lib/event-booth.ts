@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
-import { EVENT_PUBLIC_TOKEN, eventLookTitles } from "@/lib/fgi-agenda";
+import { EVENT_PUBLIC_TOKEN, eventLookTitles } from "@/lib/dary-agenda";
 
-const SLUG = "fgi-tchad-2026";
+const SLUG = "festival-dary-2026";
 
 export async function ensureEventBooth() {
   const selectedPrompts = JSON.stringify(eventLookTitles());
@@ -38,7 +38,7 @@ export async function ensureEventBooth() {
 
   const workspace = await prisma.workspace.create({
     data: {
-      name: "FGI Tchad 2026",
+      name: "Festival DARY 2026",
       credits: 99_999,
       locale: "fr",
     },
@@ -47,7 +47,7 @@ export async function ensureEventBooth() {
   return prisma.photobooth.create({
     data: {
       workspaceId: workspace.id,
-      name: "Booth FGI Tchad",
+      name: "Booth Festival DARY",
       slug: SLUG,
       publicToken: EVENT_PUBLIC_TOKEN,
       promptMode: "user_chooses",
@@ -55,9 +55,9 @@ export async function ensureEventBooth() {
       videoEnabled: false,
       brand: JSON.stringify({
         frame: "poster",
-        eventName: "FGI Tchad",
-        subtitle: "10e édition · N’Djamena",
-        primary: "#FECB00",
+        eventName: "Festival DARY",
+        subtitle: "8e édition · N’Djamena",
+        primary: "#E4A04A",
         showTitle: true,
       }),
     },

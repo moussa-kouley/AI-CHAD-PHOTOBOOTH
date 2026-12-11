@@ -23,7 +23,60 @@ export const THEME_LOOK: Record<string, ThemeLook> = {
   Orbit: { wash: "linear-gradient(165deg,#002664 0%,#d4ae63 48%,#0c1018 100%)", note: "Horizon", cover: "/themes/fgi-reseau.jpg", motif: "horizon", hint: "N’Djamena" },
   Vault: { wash: "linear-gradient(165deg,#2a1810 0%,#c8b89a 50%,#1a2430 100%)", note: "Horizon", cover: "/themes/fgi-forum.jpg", motif: "horizon", hint: "Forum" },
   Arrival: { wash: "linear-gradient(165deg,#2a1008 0%,#c45a28 48%,#002664 100%)", note: "Horizon", cover: "/themes/fgi-jeunesse.jpg", motif: "horizon", hint: "Nation" },
-  Forum: { wash: "linear-gradient(165deg,#002664 0%,#1a7ad9 48%,#1a140c 100%)", note: "Gouvernance", cover: "/themes/forum.webp", motif: "horizon", hint: "FGI Tchad" },
+  Forum: { wash: "linear-gradient(165deg,#1a100c 0%,#c45c2a 48%,#0b0907 100%)", note: "Horizon", cover: "/themes/forum.webp", motif: "horizon", hint: "Nation" },
+  Ndjamena: { wash: "linear-gradient(165deg,#0b0907 0%,#c45c2a 42%,#e4a04a 100%)", note: "Dary", cover: "/themes/dary/ndjamena.jpg", motif: "dary", plate: false, hint: "N’Djamena" },
+  Abeche: { wash: "linear-gradient(165deg,#1a100c 0%,#c8a25a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/abeche.jpg", motif: "dary", plate: false, hint: "Abéché" },
+  Kanem: { wash: "linear-gradient(165deg,#120e0c 0%,#8a6a38 50%,#1a100c 100%)", note: "Dary", cover: "/themes/dary/kanem.jpg", motif: "dary", plate: false, hint: "Kanem" },
+  Moundou: { wash: "linear-gradient(165deg,#0c0a08 0%,#e4a04a 40%,#C8102E 100%)", note: "Dary", cover: "/themes/dary/moundou.jpg", motif: "dary", plate: false, hint: "Moundou" },
+  Sara: { wash: "linear-gradient(165deg,#1a0c08 0%,#c45c2a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/sara.jpg", motif: "dary", plate: false, hint: "Sara" },
+  Tibesti: { wash: "linear-gradient(165deg,#2a1408 0%,#c45c2a 50%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/tibesti.jpg", motif: "dary", plate: false, hint: "Tibesti" },
+  Ennedi: { wash: "linear-gradient(165deg,#120e0c 0%,#8a6a38 50%,#1a100c 100%)", note: "Dary", cover: "/themes/dary/ennedi.jpg", motif: "dary", plate: false, hint: "Ennedi" },
+  Guera: { wash: "linear-gradient(165deg,#2a1008 0%,#c46a38 50%,#3a2010 100%)", note: "Dary", cover: "/themes/dary/guera.jpg", motif: "dary", plate: false, hint: "Guéra" },
+  Batha: { wash: "linear-gradient(165deg,#2a1408 0%,#c46a28 50%,#1a0c08 100%)", note: "Dary", cover: "/themes/dary/batha.jpg", motif: "dary", plate: false, hint: "Batha" },
+  Sarh: { wash: "linear-gradient(165deg,#1a1008 0%,#c46a28 48%,#121018 100%)", note: "Dary", cover: "/themes/dary/sarh.jpg", motif: "dary", plate: false, hint: "Sarh" },
+  Parade: { wash: "linear-gradient(165deg,#0b0907 0%,#f5c518 42%,#1a3a8f 100%)", note: "DaryKids", cover: "/themes/dary/kids/parade.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Etoile: { wash: "linear-gradient(165deg,#040814 0%,#1a3a8f 48%,#e4a04a 100%)", note: "DaryKids", cover: "/themes/dary/kids/etoile.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Rivage: { wash: "linear-gradient(165deg,#0c1420 0%,#2a8a68 48%,#e4a04a 100%)", note: "DaryKids", cover: "/themes/dary/kids/rivage.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Conte: { wash: "linear-gradient(165deg,#1a100c 0%,#c45c2a 48%,#e4a04a 100%)", note: "DaryKids", cover: "/themes/dary/kids/conte.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Sable: { wash: "linear-gradient(165deg,#2a1408 0%,#c88828 50%,#f5c518 100%)", note: "DaryKids", cover: "/themes/dary/kids/sable.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Tambour: { wash: "linear-gradient(165deg,#1a0c08 0%,#C8102E 40%,#f5c518 100%)", note: "DaryKids", cover: "/themes/dary/kids/tambour.jpg", motif: "dary", plate: false, hint: "Enfant" },
+  Borkou: { wash: "linear-gradient(165deg,#2a1408 0%,#c45c2a 50%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/tibesti.jpg", motif: "dary", plate: false, hint: "Borkou" },
+  Lac: { wash: "linear-gradient(165deg,#120e0c 0%,#8a6a38 50%,#1a100c 100%)", note: "Dary", cover: "/themes/dary/kanem.jpg", motif: "dary", plate: false, hint: "Lac" },
+  Salamat: { wash: "linear-gradient(165deg,#2a1008 0%,#c46a38 50%,#3a2010 100%)", note: "Dary", cover: "/themes/dary/guera.jpg", motif: "dary", plate: false, hint: "Salamat" },
+  WadiFira: { wash: "linear-gradient(165deg,#1a100c 0%,#c8a25a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/abeche.jpg", motif: "dary", plate: false, hint: "Wadi Fira" },
+  MayoKebbi: { wash: "linear-gradient(165deg,#0c0a08 0%,#e4a04a 40%,#C8102E 100%)", note: "Dary", cover: "/themes/dary/moundou.jpg", motif: "dary", plate: false, hint: "Mayo-Kebbi" },
+  Mandoul: { wash: "linear-gradient(165deg,#1a0c08 0%,#c45c2a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/sara.jpg", motif: "dary", plate: false, hint: "Mandoul" },
+  Tandjile: { wash: "linear-gradient(165deg,#0c0a08 0%,#e4a04a 40%,#C8102E 100%)", note: "Dary", cover: "/themes/dary/moundou.jpg", motif: "dary", plate: false, hint: "Tandjilé" },
+  Sila: { wash: "linear-gradient(165deg,#1a100c 0%,#c8a25a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/dary/abeche.jpg", motif: "dary", plate: false, hint: "Sila" },
+  ChariBaguirmi: { wash: "linear-gradient(165deg,#0b0907 0%,#8a9a6a 42%,#e4d4a0 100%)", note: "Dary", cover: "/themes/dary/charibaguirmi.jpg", motif: "dary", plate: false, hint: "Chari-Baguirmi" },
+  HadjerLamis: { wash: "linear-gradient(165deg,#2a1408 0%,#c46a28 50%,#1a0c08 100%)", note: "Dary", cover: "/themes/dary/batha.jpg", motif: "dary", plate: false, hint: "Hadjer-Lamis" },
+  Doba: { wash: "linear-gradient(165deg,#0c0a08 0%,#e4a04a 40%,#C8102E 100%)", note: "Dary", cover: "/themes/dary/moundou.jpg", motif: "dary", plate: false, hint: "Doba" },
+  AmTiman: { wash: "linear-gradient(165deg,#2a1008 0%,#c46a38 50%,#3a2010 100%)", note: "Dary", cover: "/themes/dary/guera.jpg", motif: "dary", plate: false, hint: "Am Timan" },
+  TchadLook: { wash: "linear-gradient(165deg,#002664 0%,#1a7ad9 42%,#C8102E 100%)", note: "Dary", cover: "/themes/fgi-tchad.jpg", motif: "dary", plate: false, hint: "Tchad" },
+  SahelLook: { wash: "linear-gradient(165deg,#3a2410 0%,#c88828 48%,#002664 100%)", note: "Dary", cover: "/themes/fgi-sahel.jpg", motif: "dary", plate: false, hint: "Sahel" },
+  NationLook: { wash: "linear-gradient(165deg,#1a100c 0%,#c45c2a 48%,#0b0907 100%)", note: "Dary", cover: "/themes/fgi-forum.jpg", motif: "dary", plate: false, hint: "Nation" },
+  Lagos: { wash: "linear-gradient(165deg,#1a0c08 0%,#c45a14 46%,#2a1808 100%)", note: "Africa", cover: "/themes/fgi-jeunesse.jpg", motif: "worlds", hint: "Lagos" },
+  Dakar: { wash: "linear-gradient(165deg,#3a2410 0%,#c88828 48%,#002664 100%)", note: "Africa", cover: "/themes/fgi-sahel.jpg", motif: "worlds", hint: "Dakar" },
+  Nairobi: { wash: "linear-gradient(165deg,#001830 0%,#0a6ad8 46%,#FECB00 100%)", note: "Africa", cover: "/themes/fgi-reseau.jpg", motif: "worlds", hint: "Nairobi" },
+  Cairo: { wash: "linear-gradient(165deg,#1a1008 0%,#c8a25a 48%,#121018 100%)", note: "Africa", cover: "/themes/fgi-forum.jpg", motif: "worlds", hint: "Le Caire" },
+  Paris: { wash: "linear-gradient(165deg,#0a1018 0%,#2a3a68 48%,#c4a06a 100%)", note: "World", cover: "/themes/fgi-cover.jpg", motif: "worlds", hint: "Paris" },
+  Tokyo: { wash: "linear-gradient(165deg,#0a0612 0%,#6b1f5a 40%,#123a4a 100%)", note: "World", cover: "/themes/fgi-ia.jpg", motif: "worlds", hint: "Tokyo" },
+  NewYork: { wash: "linear-gradient(165deg,#020814 0%,#0a3a88 50%,#c8a25a 100%)", note: "World", cover: "/themes/fgi-cyber.jpg", motif: "worlds", hint: "New York" },
+  Dubai: { wash: "linear-gradient(165deg,#0a0c12 0%,#8a6a28 50%,#141018 100%)", note: "World", cover: "/themes/fgi-sahel.jpg", motif: "worlds", hint: "Dubaï" },
+  TchadVR: { wash: "linear-gradient(165deg,#020814 0%,#0a3ad4 42%,#061028 100%)", note: "SciFi", cover: "/themes/dary/scifi/tchadvr.jpg", motif: "worlds", plate: false, hint: "Tchad XR" },
+  Orbital: { wash: "linear-gradient(165deg,#040814 0%,#16325c 50%,#070b12 100%)", note: "SciFi", cover: "/themes/fgi-cyber.jpg", motif: "worlds", hint: "Espace" },
+  NeonCity: { wash: "linear-gradient(165deg,#041428 0%,#0a5ad4 48%,#050508 100%)", note: "SciFi", cover: "/themes/fgi-ia.jpg", motif: "worlds", hint: "Futur" },
+  HoloGlow: { wash: "linear-gradient(165deg,#08060c 0%,#3a3a48 46%,#c8a25a 100%)", note: "SciFi", cover: "/themes/fgi-reseau.jpg", motif: "worlds", hint: "Holo" },
+  Mars: { wash: "linear-gradient(165deg,#2a1408 0%,#c46a28 50%,#1a0c08 100%)", note: "SciFi", cover: "/themes/fgi-sahel.jpg", motif: "worlds", hint: "Mars" },
+  Premiere: { wash: "linear-gradient(165deg,#2a060c 0%,#8b1d2c 42%,#d4ae63 100%)", note: "Movies", cover: "/themes/fgi-jeunesse.jpg", motif: "night", hint: "Première" },
+  NoirFilm: { wash: "linear-gradient(165deg,#0c0c12 0%,#2a2340 46%,#C8102E 100%)", note: "Movies", cover: "/themes/fgi-cyber.jpg", motif: "night", hint: "Noir" },
+  ActionHero: { wash: "linear-gradient(165deg,#0a0610 0%,#3b1458 45%,#12080a 100%)", note: "Movies", cover: "/themes/fgi-cover.jpg", motif: "worlds", hint: "Action" },
+  Royalty: { wash: "linear-gradient(165deg,#1a1008 0%,#7a5420 48%,#120c08 100%)", note: "Movies", cover: "/themes/fgi-forum.jpg", motif: "worlds", hint: "Royal" },
+  StarChef: { wash: "linear-gradient(165deg,#0a2048 0%,#3aa0e8 48%,#d4ae63 100%)", note: "Funny", cover: "/themes/fgi-ecole.jpg", motif: "party", hint: "Chef" },
+  RockStar: { wash: "linear-gradient(165deg,#080610 0%,#d4d8e8 30%,#6a2088 70%,#120818 100%)", note: "Funny", cover: "/themes/fgi-jeunesse.jpg", motif: "party", hint: "Rock" },
+  SuperFan: { wash: "linear-gradient(165deg,#002664 0%,#1a7ad9 42%,#C8102E 100%)", note: "Funny", cover: "/themes/fgi-tchad.jpg", motif: "party", hint: "Fan" },
+  Tourist: { wash: "linear-gradient(165deg,#3a2410 0%,#c88828 48%,#1a1408 100%)", note: "Funny", cover: "/themes/fgi-sahel.jpg", motif: "party", hint: "Voyage" },
+  Cadre: { wash: "linear-gradient(165deg,#0b0907 0%,#f5c518 42%,#1a3a8f 100%)", note: "DaryFrame", cover: "/brand/dary-festival.jpg", motif: "dary", plate: false, hint: "Original" },
   Dune: { wash: "linear-gradient(165deg,#3a2410 0%,#c88828 48%,#1a1408 100%)", note: "Horizon", cover: "/themes/fgi-sahel.jpg", motif: "horizon", hint: "Sahel" },
   Ridge: { wash: "linear-gradient(165deg,#2a1008 0%,#c46a38 50%,#3a2010 100%)", note: "Horizon", cover: "/themes/ridge.webp", motif: "horizon", hint: "Éducation" },
   Court: { wash: "linear-gradient(165deg,#002664 0%,#d8c8a8 48%,#1a2430 100%)", note: "Horizon", cover: "/themes/fgi-reseau.jpg", motif: "horizon", hint: "IGF" },
@@ -107,7 +160,7 @@ const OLD_TITLES: Record<string, string> = {
   "Ice atelier": "Ice",
 };
 
-export const CATEGORY_ORDER = ["FGI", "IA", "Cybersécurité", "Éducation", "Gouvernance", "Jeunesse", "Atelier", "XR", "Horizon", "Chad", "Tchad", "Birthday", "Wedding", "Party", "Baby", "Grad", "Worlds", "Night", "Identity", "Art", "Custom"];
+export const CATEGORY_ORDER = ["Dary", "DaryKids", "DaryFrame", "Africa", "World", "SciFi", "Movies", "Funny", "Horizon", "Jeunesse", "Atelier", "XR", "Chad", "Tchad", "Birthday", "Wedding", "Party", "Baby", "Grad", "Worlds", "Night", "Identity", "Art", "Custom"];
 
 const MOTIF: Record<string, string> = {
   Birthday: "birthday",
@@ -121,6 +174,7 @@ const MOTIF: Record<string, string> = {
   Horizon: "horizon",
   Chad: "horizon",
   Tchad: "horizon",
+  Dary: "dary",
   FGI: "horizon",
   IA: "horizon",
   Cybersécurité: "horizon",
@@ -162,6 +216,11 @@ const PALETTE: Record<string, string[]> = {
     "linear-gradient(165deg,#1a1408 0%,#c8a25a 42%,#0c1018 100%)",
     "linear-gradient(165deg,#141820 0%,#d8d0c4 48%,#2a3040 100%)",
     "linear-gradient(165deg,#1a1008 0%,#6a7a48 48%,#2a2010 100%)",
+  ],
+  Dary: [
+    "linear-gradient(165deg,#0b0907 0%,#c45c2a 42%,#e4a04a 100%)",
+    "linear-gradient(165deg,#1a0c08 0%,#e4a04a 48%,#0b0907 100%)",
+    "linear-gradient(165deg,#120e0c 0%,#8a6a38 50%,#1a100c 100%)",
   ],
   Horizon: [
     "linear-gradient(165deg,#002664 0%,#d4ae63 46%,#1a1408 100%)",
@@ -220,7 +279,7 @@ export function accentFromBody(body?: string) {
 }
 
 export function attractCovers() {
-  const order = ["IA", "Cyber", "École", "Réseau", "Forum", "Jeunesse", "Sahel", "Tchad"];
+  const order = ["Ndjamena", "Abeche", "Kanem", "Moundou", "Sara", "Tibesti", "Ennedi", "Guera", "Batha", "Sarh"];
   return order
     .map((name) => [name, THEME_LOOK[name]] as const)
     .filter((row): row is readonly [string, ThemeLook] => Boolean(row[1]?.cover));

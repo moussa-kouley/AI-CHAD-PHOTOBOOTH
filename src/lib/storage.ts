@@ -5,7 +5,7 @@ import { AppError } from "./errors";
 import { apiCopy } from "./studio-copy";
 import { logger } from "./logger";
 import { preserveGuestUpload } from "./guest-still";
-import { mediaBucket, supabaseAdmin } from "./supabase-admin";
+import { ensureMediaBucket, mediaBucket, supabaseAdmin } from "./supabase-admin";
 
 const root = path.join(process.cwd(), "storage");
 const MAX_UPLOAD_BYTES = 24 * 1024 * 1024;
@@ -23,6 +23,7 @@ async function putCloud(relative: string, buffer: Buffer, mime: string) {
   try {
     const supabase = supabaseAdmin();
     if (!supabase) return false;
+    await ensureMediaBucket();
     const { error } = await supabase.storage.from(mediaBucket()).upload(relative, buffer, {
       contentType: mime,
       upsert: true,

@@ -2,9 +2,9 @@
 
 export const studio = {
   nav: {
-    floor: "Salle",
+    floor: "Booths",
     archive: "Archives",
-    portraits: "Portraits",
+    portraits: "Crédits",
     out: "Sortir",
   },
   auth: {
@@ -15,23 +15,23 @@ export const studio = {
     passwordNew: "Mot de passe · 8+",
   },
   floor: {
-    house: "Maison",
+    house: "Workspace",
     yourBooths: "Vos booths",
-    lead: "Habillez un booth pour un gala, un forum, une salle XR, une nuit à N’Djamena. Ouvrez le kiosk sur l’ordinateur. Les invités tapent là.",
+    lead: "Créez et habillez des booths pour vos clients et événements. Ouvrez le kiosk sur tablette ou écran — les invités capturent sans compte admin.",
     demo: "Wan attend une clé Singapour. Les clichés s’impriment quand même.",
     newBooth: "Nouveau booth",
-    tonightName: "Le nom de ce soir",
-    open: "Ouvrir",
-    floor: "Salle",
-    portraitsOpen: "Portraits ouverts",
-    recorded: (n: number) => `${n} inscrits`,
+    tonightName: "Nom du booth",
+    open: "Créer",
+    floor: "Booths",
+    portraitsOpen: "Crédits",
+    recorded: (n: number) => `${n} crédits`,
     empty: "Vide",
     noBooth: "Pas encore de booth",
-    emptyLead: "Nommez-en un à gauche. La salle reste sombre tant que vous n’en avez pas.",
-    live: "Ouvert",
-    dark: "Éteint",
-    guestsPrints: (g: number, p: number) => `${g} invités · ${p} clichés`,
-    dress: "Habiller",
+    emptyLead: "Créez le premier booth à gauche pour activer le kiosk.",
+    live: "Actif",
+    dark: "Inactif",
+    guestsPrints: (g: number, p: number) => `${g} sessions · ${p} générations`,
+    dress: "Configurer",
     kiosk: "Kiosk",
     wall: "Mur",
     loadFail: "Impossible de charger les booths",
@@ -68,7 +68,7 @@ export const studio = {
     paper: "Papier",
     thePrint: "Le cliché",
     paperLead:
-      "Cinq feuilles, du plateau d’un festival, d’un gala, d’un sommet. Votre marque couvre la plaque — bord à bord, jamais un bijou au centre.",
+      "Cadres papier pour vos booths. Votre marque couvre la plaque — bord à bord, sans sticker flottant au centre.",
     signature: "Signature",
     signaturePh: "Un nom, une maison, une ligne",
     optionalTitle: "Titre optionnel",
@@ -220,7 +220,7 @@ export const apiCopy = {
   noVideoModel: "Aucun modèle film n’est ouvert sur cet espace Alibaba",
   badKey: "Singapour a refusé la clé. Créez une clé dans l’espace Singapour.",
   alibabaFailed: "Le portrait n’est pas arrivé.",
-  mailSubject: "Votre cliché Studio IA Tchad",
+  mailSubject: "Votre cliché Abbaly PhotoBooth",
   mailBody: (url: string, imageUrl?: string) =>
     imageUrl
       ? `Votre cliché est prêt :\n${url}\n\nTélécharger l’image :\n${imageUrl}`

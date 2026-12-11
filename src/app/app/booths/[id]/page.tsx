@@ -20,6 +20,7 @@ type Booth = {
   name: string;
   publicToken: string;
   videoEnabled: boolean;
+  captureMode?: string;
   isActive: boolean;
   promptMode: string;
   deliveryMode: string;
@@ -50,6 +51,7 @@ export default function BoothEditorPage() {
   const [focusLook, setFocusLook] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
+  const [captureMode, setCaptureMode] = useState("camera_upload");
   const [ready, setReady] = useState(false);
   const [promptMode, setPromptMode] = useState("user_chooses");
   const [deliveryMode, setDeliveryMode] = useState("download");
@@ -63,10 +65,11 @@ export default function BoothEditorPage() {
     brand,
     isActive: true,
     videoEnabled: true,
+    captureMode: "camera_upload",
     promptMode: "user_chooses",
     deliveryMode: "download",
   });
-  draft.current = { name, selected, brand, isActive, videoEnabled, promptMode, deliveryMode };
+  draft.current = { name, selected, brand, isActive, videoEnabled, captureMode, promptMode, deliveryMode };
 
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const kioskUrl = booth ? `${origin}/kiosk/${booth.publicToken}` : "";
@@ -84,6 +87,7 @@ export default function BoothEditorPage() {
       setName(found.name);
       setIsActive(found.isActive);
       setVideoEnabled(found.videoEnabled);
+      setCaptureMode(found.captureMode || "camera_upload");
       setPromptMode(found.promptMode);
       setDeliveryMode(found.deliveryMode);
       setPrompts(promptData.prompts || []);
@@ -115,6 +119,7 @@ export default function BoothEditorPage() {
     name?: string;
     isActive?: boolean;
     videoEnabled?: boolean;
+    captureMode?: string;
     promptMode?: string;
     deliveryMode?: string;
   }) {
@@ -135,6 +140,7 @@ export default function BoothEditorPage() {
       body: JSON.stringify({
         name: snap.name,
         videoEnabled: snap.videoEnabled,
+        captureMode: snap.captureMode,
         isActive: snap.isActive,
         promptMode: snap.promptMode,
         deliveryMode: snap.deliveryMode,
@@ -514,6 +520,22 @@ export default function BoothEditorPage() {
               <Link className="btn btn-ghost" href={`/kiosk/${booth.publicToken}/lens`}>{studio.dress.openLens}</Link>
               <Link className="btn btn-ghost" href={galleryUrl}>{studio.dress.openWall}</Link>
               <Link className="btn btn-ghost" href={`${galleryUrl}?live=1`}>{studio.dress.playWall}</Link>
+              <button
+                className="btn btn-quiet"
+                type="button"
+                onClick={async () => {
+                  if (!confirm(`Delete booth “${booth.name}”?`)) return;
+                  const response = await fetch(`/api/booths/${booth.id}`, { method: "DELETE" });
+                  if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    setSaved(typeof data.error === "string" ? data.error : "Delete failed");
+                    return;
+                  }
+                  window.location.assign("/app");
+                }}
+              >
+                Delete booth
+              </button>
             </div>
           </section>
 
@@ -532,6 +554,11 @@ export default function BoothEditorPage() {
               <div className="seg w-full">
                 <button type="button" data-on={!videoEnabled} onClick={() => { setVideoEnabled(false); draft.current = { ...draft.current, videoEnabled: false }; void persist({ videoEnabled: false }); }}>{studio.dress.stillsOnly}</button>
                 <button type="button" data-on={videoEnabled} onClick={() => { setVideoEnabled(true); draft.current = { ...draft.current, videoEnabled: true }; void persist({ videoEnabled: true }); }}>{studio.dress.addFilm}</button>
+              </div>
+              <div className="seg w-full">
+                <button type="button" data-on={captureMode === "camera_upload"} onClick={() => { setCaptureMode("camera_upload"); draft.current = { ...draft.current, captureMode: "camera_upload" }; void persist({ captureMode: "camera_upload" }); }}>Camera + Upload</button>
+                <button type="button" data-on={captureMode === "camera_only"} onClick={() => { setCaptureMode("camera_only"); draft.current = { ...draft.current, captureMode: "camera_only" }; void persist({ captureMode: "camera_only" }); }}>Camera only</button>
+                <button type="button" data-on={captureMode === "upload_only"} onClick={() => { setCaptureMode("upload_only"); draft.current = { ...draft.current, captureMode: "upload_only" }; void persist({ captureMode: "upload_only" }); }}>Upload only</button>
               </div>
               <label className="field-wrap mt-2">
                 <span>{studio.dress.consent}</span>

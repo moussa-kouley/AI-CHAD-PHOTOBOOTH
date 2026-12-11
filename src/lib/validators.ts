@@ -22,8 +22,15 @@ export const boothSchema = z.object({
   selectedPrompts: z.array(z.string()).max(80).default([]),
   deliveryMode: z.enum(["download", "email"]).default("download"),
   videoEnabled: z.boolean().default(true),
+  captureMode: z.enum(["camera_upload", "camera_only", "upload_only"]).default("camera_upload"),
   isActive: z.boolean().default(true),
   brand: brandSchema,
+});
+
+export const customerRegisterSchema = z.object({
+  name: z.string().min(2, apiCopy.twoLetters).max(60),
+  email: z.string().email(apiCopy.invalidEmail).max(120),
+  password: z.string().min(8, apiCopy.eightChars).max(72),
 });
 
 export const guestSessionSchema = z.object({

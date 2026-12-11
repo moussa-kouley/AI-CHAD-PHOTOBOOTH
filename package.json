@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "db:push": "prisma db push",
+    "db:migrate": "bash scripts/apply-db.sh",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "db:seed:cli": "tsx --env-file=.env scripts/seed-via-supabase.ts",
+    "db:password": "bash scripts/set-db-password.sh",
     "worker": "tsx --env-file=.env src/server/worker.ts"
   },
   "dependencies": {

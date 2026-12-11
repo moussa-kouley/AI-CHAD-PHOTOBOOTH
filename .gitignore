@@ -8,9 +8,12 @@ dist
 .env
 .env.local
 .env.*.local
+.vercel
+.vercel-prod-secrets.env
 storage/uploads
 storage/outputs
 storage/sessions
 coverage
 tsconfig.tsbuildinfo
 supabase/.temp
+.env*

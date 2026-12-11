@@ -1,31 +1,35 @@
 export const PEOPLE =
-  "The guest photo may be one person or a group. Keep every person who is in it — the same number of people, the same grouping, every real face. Do not drop anyone. Do not add anyone. Do not replace them with statues, models or crowd extras.";
+  "CAST LOCK: keep ONLY the people already in the guest photo — exact same count, same grouping, every real face. Never invent children, adults, partners, elders, or extras. Never drop anyone. Never replace anyone with models, stock faces, or people from example images.";
 
 export const IDENTITY =
-  "IDENTITY LOCK: Same person for every guest. Same face, same facial features, same eyes, same expression, same skin tone, same ethnicity, same age, same hairline and hair colour, same body shape and proportions. Do not beautify into another identity. Do not swap, slim, age or re-gender anyone. Likeness must stay recognizable as the original photo.";
+  "IDENTITY LOCK (critical): each face must remain the same person as the upload — same bone structure, eyes, nose, mouth, jaw, brows, freckles/marks, skin tone, ethnicity, age, hairline, hair colour. Do not beautify into another identity. Do not swap, slim, age, re-gender, or “improve” anyone into a stranger. If wardrobe conflicts with likeness, keep the likeness.";
+
+/** Hard ban on inventing cast — put near the end of Wan prompts (last tokens win). */
+export const NO_EXTRAS =
+  "FINAL CAST RULE (non-negotiable): count the people in the guest photo and keep that exact number in the output. One person uploaded → one person only. Two → two. Empty background — no crowd, no couple fill-in, no family insert, no bystanders, no silhouette extras, no mirrored clones. Men/Women garment lines are a CATALOG for whoever is already present, not a request to add missing genders.";
 
 export const GRADE =
-  "Cinematic event-photobooth grade: flattering key from slightly above the lens, a soft fill, a discreet rim. Bright catchlights in both eyes, irises and lashes razor-sharp, healthy skin with real pores. Rich colour, deep but open shadows, festival/gala/forum presence — they look attractive, cool, and WOW. Same person. No Instagram gimmick, no beauty-filter face morph, no plastic skin, no doll face, no ethnicity change.";
+  "Natural photobooth light: soft key, gentle fill, real skin texture and pores. Same people. No beauty-filter morph, no plastic skin, no doll face, no ethnicity change, no heavy glam makeover.";
 
 export const FORBID =
   "No country names or maps as graphics. No text-heavy backgrounds, no readable signs, no logos covering faces. Never paint a flag on skin, hair or clothes.";
 
 export const PHOTO_REAL =
-  "Photoreal still photograph, shot like a gala or forum editorial. No cartoon, no illustration, no generic cyberpunk, no excessive neon, no fantasy armor.";
+  "Photoreal still photograph. No cartoon, no illustration, no generic cyberpunk, no excessive neon, no fantasy armor.";
 
 export const SCALE =
-  "They are the heroes of the picture, not a tiny figure in a plaza. Large in the foreground, waist-up or three-quarter length, filling the middle of a 9:16 portrait. Heads sit in the upper half with a little space above the hair. Chests and shoulders stay visible. The place is the background behind them.";
+  "Guests stay large in the foreground, waist-up or three-quarter in a 9:16 portrait. Keep pose and framing close to the upload. Clear space above the hair. Never a tiny figure in a plaza.";
 
 export const CLEAN =
-  `${PEOPLE} ${IDENTITY} ${SCALE} ${GRADE} ${FORBID} Cut them cleanly out of their old photo. Remove only the old background.`;
+  `${PEOPLE} ${IDENTITY} ${SCALE} ${GRADE} ${FORBID} Keep the guests from the upload. Replace only the background place behind them.`;
 
 export const WARDROBE =
-  "Change ONLY their clothes and role accessories. Keep the same body underneath. Hair may be lightly styled only if the outfit requires it (helmet, visor, cap), but the face must remain the same person. Do not change the face, identity, skin, age or likeness.";
+  "Change ONLY clothes and small role accessories over the same bodies. Faces stay pixel-recognizable as the upload. Light hair adjust only if a cap/foulard/kadamoul requires it — never a new hairstyle that changes identity. Do not reshape face or body. GARMENT CATALOG: “If a man is already in the photo” / “If a woman is already in the photo” describe clothes for people who are ALREADY there — never invent a partner to use the other garment.";
 
-const ROLE = `${CLEAN} ${PHOTO_REAL} ${WARDROBE}`;
+const ROLE = `${CLEAN} ${PHOTO_REAL} ${WARDROBE} ${NO_EXTRAS}`;
 
 const PRESENCE =
-  "Hero lighting: they are the most magnetic guest in the picture, chin easy, eyes alive, wardrobe catching the key. Not a passport photo, not amateur flash.";
+  "Clear readable faces of the uploaded people, clothes catching the light. Stay close to the uploaded photo — not a different cast, not a fashion-campaign remake, not a multi-person tourism poster.";
 
 const TCHAD_PLACE =
   "The place is Tchad: N’Djamena civic bronze, Place de la Nation pylons, laterite, Sahel dusk, terracotta vaults, a near-future Chadian street. Chadian people stay Chadian — same faces, same skin, same ethnicity, same age. Futuristic overlay only as hologram gold light, climate-smart glass, unreadable XR glyphs. Not Europe, not a generic Gulf or Dubai skyline, not NASA chrome. IDENTITY LOCK on every guest.";
@@ -121,8 +125,326 @@ export const SYSTEM_PROMPTS = [
   {
     category: "Horizon",
     title: "Forum",
-    body: `${CLEAN} ${PRESENCE} They now stand at Place de la Nation, N’Djamena: bronze statues on the pale V, white pylons, ceremonial lamps, laterite urns. Blue hour, a faint gold holographic overlay in the sky — IGF digital future. ${TCHAD_PLACE} They are a guest in the plaza, not a statue. No FGI, no UN, no logos, no text.`,
+    body: `${CLEAN} ${PRESENCE} They now stand at Place de la Nation, N’Djamena: bronze statues on the pale V, white pylons, ceremonial lamps, laterite urns. Blue hour festival light. ${TCHAD_PLACE} They are a guest in the plaza, not a statue. No logos. No text.`,
     videoHint: "Plaza heat and cloth. Guests stay large. No text.",
+  },
+  {
+    category: "Dary",
+    title: "Ndjamena",
+    body: `${ROLE} ${PRESENCE} UNIQUE CAPITAL N’Djamena look — urban Festival DARY. GARMENT FAMILY: shiny bazin riche. If a man is already in the photo: grand boubou with theatrical wide fall, dense gold hand-embroidery on chest plastron + cuffs, cobalt blue (#002664) or cream-gold, matching trousers, polished shoes, small embroidered kufi; optional thin white kadamoul on shoulders only. If a woman is already in the photo: fitted bazin complet (blouse + wrapper) same cobalt/gold, structured moussor/foulard, gold jewellery. Tiny blue-yellow-red embroidery accents only (Chad flag colours) — never paint a flag. FORBIDDEN: plain desert white gandoura, southern wax pagne, Ouaddaï tobe drape, Kanembu tunic. Place: Place de la Nation dusk. Photoreal. No logos. No text.`,
+    videoHint: "Cloth moves gently. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Abeche",
+    body: `${ROLE} ${PRESENCE} UNIQUE OUADDAÏ / MABA Abéché look — eastern sultanate, Sudanese-Sahel court style. GARMENT FAMILY: jalabiya + tobe. If a man is already in the photo: long wide-sleeve jalabiya in burgundy, burnt ochre or cream damask with dense Ouaddaï arabesque chest embroidery (geometric Islamic motifs), loose trousers, leather sandals, small embroidered taqiyah — NOT capital cobalt bazin. If a woman is already in the photo: large unsewn TOBE/TOUB (4–5 m cloth) draped over blouse and head in saffron, maroon, cream — held at the shoulder; amber beads. FORBIDDEN: southern pagne wrap-skirt silhouette, Toubou plain white darrah, shiny N’Djamena blue bazin. Place: Abéché laterite courtyard, thatched roofs, golden dust. Photoreal. No logos. No text.`,
+    videoHint: "Warm courtyard light. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Kanem",
+    body: `${ROLE} ${PRESENCE} UNIQUE KANEMBU / BORNU Kanem look — Lake Chad empire heritage. GARMENT FAMILY: Kanembu embroidered tunic. If a man is already in the photo: distinctive short-to-mid tunic with HEAVY neck-and-chest embroidery worn OVER baggy trousers, then a lighter outer robe in white, soft sky-blue or sand; small embroidered cap — the tunic embroidery is the signature, not a capital grand boubou. If a woman is already in the photo: light cream or soft sky-blue robe/wrapper with discreet stitch, thin headscarf, silver bangles. FORBIDDEN: cobalt bazin glitter, southern wax prints, long desert kadamoul as main look, Ouaddaï tobe. Place: Kanem village, straw-roof boukarous, pale dune haze. Photoreal. No logos. No text.`,
+    videoHint: "Desert wind in cloth. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Moundou",
+    body: `${ROLE} ${PRESENCE} UNIQUE LOGONE / MOUNDOU look — cotton south, Christian/animist farming belt. GARMENT FAMILY: wax pagne + complets. If a man is already in the photo: short colourful embroidered cotton shirt OR matching southern COMPLETS (shirt+trousers same print) in green, yellow, red geometric wax — NO robe, NO turban, NO kadamoul. If a woman is already in the photo: bright wax/pagne wrapper tied at waist + matching blouse + gele headwrap, bead necklace. FORBIDDEN: white desert gandoura, capital bazin boubou, eastern tobe drape, Kanembu tunic. Place: Logone riverbank or Moundou dusk street. Photoreal. No logos. No text.`,
+    videoHint: "River light and cloth. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Sara",
+    body: `${ROLE} ${PRESENCE} UNIQUE SARA southern look — cotton-farming identity, ritual and harvest festa. GARMENT FAMILY: handwoven-look geometric cotton + heavy beads. If a man is already in the photo: vivid embroidered cotton dashiki-style shirt or short festive tunic with woven sash and patterned trousers — local cotton feel, not shiny bazin. If a woman is already in the photo: multi-band geometric pagne (strong horizontal/diagonal woven bands), richly embroidered blouse, elaborate bead and cowrie jewellery, festive headwrap. FORBIDDEN: desert kadamoul, cobalt capital bazin, Ouaddaï tobe, plain white Sahel robe. Place: Sara village clearing, earth houses, neem shade. Photoreal. No logos. No text.`,
+    videoHint: "Leaves and cloth drift. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Tibesti",
+    body: `${ROLE} ${PRESENCE} UNIQUE TEDA / TOUBOU Tibesti look — Sahara mountain survival dress. GARMENT FAMILY: plain darrah + long kadamoul. If a man is already in the photo: lightweight white or bone-sand darrah/jalabiya with CLEAN lines and almost ZERO chest embroidery; loose trousers; ESSENTIAL long white or indigo kadamoul (several metres) wrapped with face fully visible — never full face veil. Leather belt optional. If a woman is already in the photo: simple long light robe white/cream with indigo edge, silver jewellery (Toubou-style), light scarf. FORBIDDEN: shiny embroidered bazin, southern wax pagne, Ouaddaï burgundy damask, Kanembu heavy tunic embroidery. Place: volcanic Tibesti basalt late sun. Photoreal. No logos. No text.`,
+    videoHint: "Desert wind. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Ennedi",
+    body: `${ROLE} ${PRESENCE} UNIQUE ZAGHAWA / BIDEYAT Ennedi look — highland pastoral east-Sahara. GARMENT FAMILY: cream-indigo Sahelian robe + sparse jewellery. If a man is already in the photo: flowing cream or deep indigo robe with subtle neck stitch (more indigo than Tibesti whites), leather detail, indigo-tinged turban with open face. If a woman is already in the photo: long draped cream-and-indigo robes; FEW jewels — mainly white/black bead or amber necklaces (Zaghawa style), not heavy gold capital jewellery. FORBIDDEN: capital cobalt bazin, southern wax, plain all-white Tibesti clone without indigo, Ouaddaï tobe. Place: Ennedi sandstone arches dusk. Photoreal. No logos. No text.`,
+    videoHint: "Rock shadows drift. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Guera",
+    body: `${ROLE} ${PRESENCE} UNIQUE HADJERAY Guéra / Mongo mountain look — central massif festival. GARMENT FAMILY: earth-cotton boubou / ochre pagne. If a man is already in the photo: hand-embroidered boubou in terracotta, rust or muted indigo cotton (matte, not shiny bazin), leather sandals. If a woman is already in the photo: ochre-red-indigo pagne wrappers, bead jewellery, festive headscarf. FORBIDDEN: desert white kadamoul look, cobalt capital bazin, eastern saffron tobe, Kanembu tunic. Place: Guéra laterite village near massif, straw roofs. Photoreal. No logos. No text.`,
+    videoHint: "Village dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Batha",
+    body: `${ROLE} ${PRESENCE} UNIQUE BATHA Sahel pastoral look — central grassland herders. GARMENT FAMILY: light kaftan/gandoura + indigo piping. If a man is already in the photo: light white/sand side-slit kaftan-gandoura (shorter than capital grand boubou) with indigo neck band, baggy sarouel trousers; thin light kadamoul optional. If a woman is already in the photo: long light robes with colourful foulards (yellow, soft red, indigo), silver jewellery. FORBIDDEN: southern wax complets, Ouaddaï burgundy jalabiya, shiny cobalt bazin, heavy Toubou mountain kadamoul as only look. Place: open Batha grassland, soft dust, wide sky. Photoreal. No logos. No text.`,
+    videoHint: "Dust and fabric move. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Sarh",
+    body: `${ROLE} ${PRESENCE} UNIQUE MOYEN-CHARI / SARH look — southern urban-village festa (Sara belt). GARMENT FAMILY: bright festa cotton shirt + pagne. If a man is already in the photo: bright embroidered festive shirt or short southern boubou in yellow, turquoise and red cotton — dance-festival energy. If a woman is already in the photo: vivid printed pagne set, matching top, bead jewellery, festive headwrap. FORBIDDEN: desert whites, capital blue bazin, eastern tobe, Kanembu tunic. Place: Sarh laterite courtyard, mango shade, evening lamps. Photoreal. No logos. No text.`,
+    videoHint: "Courtyard lamps breathe. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Borkou",
+    body: `${ROLE} ${PRESENCE} UNIQUE GORANE / DAZA Borkou–Faya look — Sahara herder north. GARMENT FAMILY: sand gandoura + herder kadamoul + leather. If a man is already in the photo: plain sand or bone gandoura, almost no glitter embroidery, long kadamoul, leather belt accents (herder, not Tibesti mountain court). If a woman is already in the photo: simple long light robe, indigo trim, silver jewellery. FORBIDDEN: shiny bazin, southern pagne, Ouaddaï damask. Place: Faya desert edge, pale dunes. Photoreal. No logos. No text.`,
+    videoHint: "Desert wind. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Lac",
+    body: `${ROLE} ${PRESENCE} UNIQUE LAC / BOL lakeside look — fishing shore of Lac Chad (Kanembu/Buduma spirit). GARMENT FAMILY: light lakeside tunic. If a man is already in the photo: lighter embroidered Kanembu-style tunic (softer stitch than inland Kanem court) over trousers, soft white or reed-green outer layer, small soft cap — NO heavy capital bazin. If a woman is already in the photo: light wrapper and blouse in soft white, reed-green or pale blue, thin scarf. FORBIDDEN: desert full kadamoul hero look, southern wax, Ouaddaï tobe, cobalt boubou. Place: Bol shore, reed haze, soft water light. Photoreal. No logos. No text.`,
+    videoHint: "Water light. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Salamat",
+    body: `${ROLE} ${PRESENCE} UNIQUE SALAMAT savanna look — south-east cattle-and-cotton country. GARMENT FAMILY: rust cotton boubou / leaf-green pagne. If a man is already in the photo: earth-brown or rust matte cotton boubou with simple stitch (not shiny). If a woman is already in the photo: warm ochre and leaf-green pagne wrappers, beads, festive scarf. FORBIDDEN: cobalt bazin, white desert darrah, Ouaddaï saffron tobe. Place: Am Timan savanna village dusk. Photoreal. No logos. No text.`,
+    videoHint: "Savanna dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "WadiFira",
+    body: `${ROLE} ${PRESENCE} UNIQUE WADI FIRA / BILTINE look — eastern Sahel toward Darfur. GARMENT FAMILY: saffron jalabiya + tobe. If a man is already in the photo: long cream or saffron embroidered robe with eastern chest motifs, leather sandals. If a woman is already in the photo: draped tobe in saffron and deep red, modest headwrap. FORBIDDEN: southern wax complets, Tibesti plain white, capital cobalt bazin. Place: Biltine laterite courtyard. Photoreal. No logos. No text.`,
+    videoHint: "Dust light. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "MayoKebbi",
+    body: `${ROLE} ${PRESENCE} UNIQUE MAYO-KEBBI / BONGOR look — south-west floodplain (Massa/Moussey spirit). GARMENT FAMILY: river pagne + short cotton shirt. If a man is already in the photo: short colourful cotton shirt with embroidery, fitted trousers — NO turban. If a woman is already in the photo: bright green-yellow-red pagne and matching blouse, headwrap, beads. FORBIDDEN: desert kadamoul, capital bazin, eastern tobe. Place: Bongor riverside dusk. Photoreal. No logos. No text.`,
+    videoHint: "River dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Mandoul",
+    body: `${ROLE} ${PRESENCE} UNIQUE MANDOUL / KOUMRA look — deep Sara south. GARMENT FAMILY: banded woven cotton + cauris. If a man is already in the photo: colourful woven-look cotton tunic with sash. If a woman is already in the photo: multi-band geometric pagne, embroidered blouse, cowrie/bead jewellery, headwrap. FORBIDDEN: desert whites, cobalt bazin, Ouaddaï tobe. Place: Koumra village clearing. Photoreal. No logos. No text.`,
+    videoHint: "Village evening. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Tandjile",
+    body: `${ROLE} ${PRESENCE} UNIQUE TANDJILÉ / LAÏ look — Logone cotton complets. GARMENT FAMILY: matching southern complets. If a man is already in the photo: vivid complets (same-print shirt+trousers) in bold wax. If a woman is already in the photo: bright pagne set and gele, beads. FORBIDDEN: desert robe+kadamoul, capital bazin boubou, eastern jalabiya. Place: Laï laterite courtyard dusk. Photoreal. No logos. No text.`,
+    videoHint: "Courtyard lamps. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Sila",
+    body: `${ROLE} ${PRESENCE} UNIQUE SILA / GOZ BEIDA look — eastern Sahel (Dadjo/Ouaddaï frontier). GARMENT FAMILY: ochre-maroon embroidered robe + tobe. If a man is already in the photo: ochre or wine-maroon embroidered robe, small cap. If a woman is already in the photo: warm Sahel tobe/wrapper in ochre and wine-red, jewellery. FORBIDDEN: southern wax, Tibesti whites, cobalt capital bazin. Place: Goz Beida earth courtyard golden hour. Photoreal. No logos. No text.`,
+    videoHint: "Golden dust. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "ChariBaguirmi",
+    body: `${ROLE} ${PRESENCE} UNIQUE BAGIRMI / MASSENYA look — historic court kingdom near the capital. GARMENT FAMILY: cream/soft-green court boubou (Bagirmi elegance). If a man is already in the photo: grand cream or soft-green boubou with RESTRAINED gold embroidery — dignified court style, NOT cobalt N’Djamena glitter. If a woman is already in the photo: cream bazin complet with soft green/gold stitch, foulard, gold jewellery. Optional dark indigo/black prestige cloth accent recalling basin dyeing tradition. FORBIDDEN: desert kadamoul hero look, southern wax pagne, Ouaddaï burgundy tobe as main silhouette. Place: Massenya civic dusk. Photoreal. No logos. No text.`,
+    videoHint: "Civic dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "HadjerLamis",
+    body: `${ROLE} ${PRESENCE} UNIQUE HADJER-LAMIS / MASSAKORY look — Sahel belt between capital and Lac. GARMENT FAMILY: sand robe + yellow/red foulard. If a man is already in the photo: light sand robe with indigo piping, optional thin kadamoul. If a woman is already in the photo: long light robes, foulards in yellow and soft red, silver jewellery. FORBIDDEN: southern complets, eastern saffron tobe, shiny cobalt capital boubou. Place: Massakory open Sahel sky. Photoreal. No logos. No text.`,
+    videoHint: "Wide sky. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "Doba",
+    body: `${ROLE} ${PRESENCE} UNIQUE DOBA / LOGONE ORIENTAL look — southern oil-town cotton festa. GARMENT FAMILY: teal-yellow southern shirt + pagne. If a man is already in the photo: bright embroidered southern shirt or short boubou in teal and yellow. If a woman is already in the photo: vivid pagne and matching top, headscarf, beads. FORBIDDEN: desert whites, capital cobalt bazin, Ouaddaï tobe. Place: Doba evening street. Photoreal. No logos. No text.`,
+    videoHint: "Street lamps. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "AmTiman",
+    body: `${ROLE} ${PRESENCE} UNIQUE AM TIMAN market look — Salamat trade-town colour. GARMENT FAMILY: leaf-green market boubou / bright pagne. If a man is already in the photo: rust or leaf-green cotton boubou with simple embroidery. If a woman is already in the photo: market-bright pagne wrappers, beads, festive scarf. FORBIDDEN: desert kadamoul, cobalt bazin, Ouaddaï saffron court tobe. Place: Am Timan laterite market edge. Photoreal. No logos. No text.`,
+    videoHint: "Market dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "TchadLook",
+    body: `${ROLE} ${PRESENCE} General proud Chad DARY festival portrait. If a man is already in the photo: classic grand boubou in cobalt blue with yellow-gold embroidery and thin red accent stitch (flag palette as embroidery only). If a woman is already in the photo: bazin complet same palette, foulard, gold jewellery. Face clear. Soft Nation/Sahel dusk. Photoreal. No logos. No text.`,
+    videoHint: "Cloth and dusk. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "SahelLook",
+    body: `${ROLE} ${PRESENCE} Sahel golden-hour portrait — light pastoral Chad dress. If a man is already in the photo: sand/cream gandoura, indigo neck band, thin kadamoul optional face open. If a woman is already in the photo: light robes and colourful foulards. Wide dune/grass horizon. NOT southern wax, NOT capital glitter bazin. Photoreal. No logos. No text.`,
+    videoHint: "Dust and fabric. Face locked.",
+  },
+  {
+    category: "Dary",
+    title: "NationLook",
+    body: `${ROLE} ${PRESENCE} Place de la Nation ceremonial portrait. Elegant capital festive bazin — cobalt blue with gold embroidery and tiny yellow/red accents. Men boubou + kufi; women complet + foulard. Civic pylons and bronze behind. Photoreal. No logos. No text.`,
+    videoHint: "Plaza lamps. Face locked.",
+  },
+  {
+    category: "Africa",
+    title: "Lagos",
+    body: `${ROLE} ${PRESENCE} Contemporary Lagos night portrait. Stylish modern African festive or street-elegant clothes that flatter this person. Soft neon and warm city bokeh behind. Same face, skin, identity locked. Photoreal. No logos. No readable text.`,
+    videoHint: "City lights breathe. Face locked.",
+  },
+  {
+    category: "Africa",
+    title: "Dakar",
+    body: `${ROLE} ${PRESENCE} Elegant Dakar Atlantic evening portrait. Refined West African contemporary clothes, soft ocean-corniche light. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Sea breeze in cloth. Face locked.",
+  },
+  {
+    category: "Africa",
+    title: "Nairobi",
+    body: `${ROLE} ${PRESENCE} Modern Nairobi dusk portrait. Smart contemporary African attire, soft city and highland sky behind. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Highland dusk. Face locked.",
+  },
+  {
+    category: "Africa",
+    title: "Cairo",
+    body: `${ROLE} ${PRESENCE} Cairo night portrait. Elegant evening clothes with warm Nile-stone glow behind, soft gold lamps. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Warm lamps. Face locked.",
+  },
+  {
+    category: "World",
+    title: "Paris",
+    body: `${ROLE} ${PRESENCE} Paris blue-hour riverside portrait. Elegant travel clothes, soft Seine quay lights behind. Same face locked. Photoreal. No logos. No readable signs.`,
+    videoHint: "River light. Face locked.",
+  },
+  {
+    category: "World",
+    title: "Tokyo",
+    body: `${ROLE} ${PRESENCE} Tokyo rainy night portrait. Stylish contemporary clothes, soft neon reflections on wet street, cinematic. Same face locked. Photoreal. No logos. No readable text.`,
+    videoHint: "Rain shimmer. Face locked.",
+  },
+  {
+    category: "World",
+    title: "NewYork",
+    body: `${ROLE} ${PRESENCE} New York magazine-night portrait. Sharp contemporary outfit, soft skyline bokeh behind. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Skyline bokeh. Face locked.",
+  },
+  {
+    category: "World",
+    title: "Dubai",
+    body: `${ROLE} ${PRESENCE} Dubai marina night portrait. Elegant evening clothes, warm gold water reflections behind. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Gold water light. Face locked.",
+  },
+  {
+    category: "SciFi",
+    title: "TchadVR",
+    body: `${PEOPLE} ${IDENTITY} ${SCALE} ${GRADE} Premium high-level science-fiction Chad XR portrait. IDENTITY LOCK: keep the guest’s exact face — same bone structure, skin tone, nose, mouth, cheeks, jaw, hairline, age, ethnicity, expression. Add sleek black high-gloss AR/VR goggles with glowing cyan/electric-blue neural-network HUD on the lenses (bright nodes connected by fine web-like light lines). The goggles sit on the same face; do not replace the head with a helmet or swap identity. High-collar dark navy/black minimalist tactical tech suit. Cinematic blue rim light sculpting face and neck, soft HUD glow on cheekbones. Background: deep cosmic navy nebula with soft bokeh particles and a glowing amber/orange dotted outline map of Chad behind the guest. Photoreal, ultra-cinematic, 9:16. No logos on the face. No readable text overlays.`,
+    videoHint: "HUD pulse soft. Face locked.",
+  },
+  {
+    category: "SciFi",
+    title: "Orbital",
+    body: `${ROLE} ${PRESENCE} Soft science-fiction orbital look. Light futuristic flight suit or clean tech layers — not a full helmet. Same face fully visible. Quiet space-station window glow behind. Photoreal. No logos. No text.`,
+    videoHint: "Window glow. Face locked.",
+  },
+  {
+    category: "SciFi",
+    title: "NeonCity",
+    body: `${ROLE} ${PRESENCE} Soft sci-fi neon city portrait. Contemporary-futurist clothes, gentle neon bokeh, no harsh cyberpunk overload. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Neon breathe. Face locked.",
+  },
+  {
+    category: "SciFi",
+    title: "HoloGlow",
+    body: `${ROLE} ${FACE_CLEAR} ${PRESENCE} Soft holographic prop near the guest — thin gold light rings, face fully readable. Clean futuristic backdrop. Same identity locked. Photoreal. No logos. No text.`,
+    videoHint: "Holo shimmer. Face locked.",
+  },
+  {
+    category: "SciFi",
+    title: "Mars",
+    body: `${ROLE} ${PRESENCE} Soft Mars-explorer portrait. Light exploration jacket, dusty red horizon behind, face clear. Same identity locked. Photoreal. No logos. No text.`,
+    videoHint: "Dust haze. Face locked.",
+  },
+  {
+    category: "Movies",
+    title: "Premiere",
+    body: `${ROLE} ${PRESENCE} Movie premiere red-carpet portrait. Glamorous evening wear, soft paparazzi key light, velvet rope bokeh. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Flash soft pulse. Face locked.",
+  },
+  {
+    category: "Movies",
+    title: "NoirFilm",
+    body: `${ROLE} ${PRESENCE} Classic film-noir portrait. Trench coat or elegant 1940s evening look, hard soft-contrast lighting, rainy alley bokeh. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Noir light shift. Face locked.",
+  },
+  {
+    category: "Movies",
+    title: "ActionHero",
+    body: `${ROLE} ${PRESENCE} Friendly action-movie hero portrait. Stylish adventure jacket, dramatic rim light, cinematic haze. Same face locked — not a different actor. Photoreal. No logos. No text.`,
+    videoHint: "Rim light pulse. Face locked.",
+  },
+  {
+    category: "Movies",
+    title: "Royalty",
+    body: `${ROLE} ${PRESENCE} Cinematic royal-court portrait. Velvet and gold-inspired costume that fits this person, palace corridor soft bokeh. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Velvet light. Face locked.",
+  },
+  {
+    category: "Funny",
+    title: "StarChef",
+    body: `${ROLE} ${PRESENCE} Fun TV-chef portrait. White chef jacket and tall toque that never hides the face, warm kitchen bokeh, playful confident smile. Same face locked. Photoreal. No logos. No text.`,
+    videoHint: "Kitchen steam soft. Face locked.",
+  },
+  {
+    category: "Funny",
+    title: "RockStar",
+    body: `${ROLE} ${PRESENCE} Fun rockstar stage portrait. Stylish stage outfit, soft concert lights, playful energy still photoreal. Same face locked. No logos. No text.`,
+    videoHint: "Stage light pulse. Face locked.",
+  },
+  {
+    category: "Funny",
+    title: "SuperFan",
+    body: `${ROLE} ${PRESENCE} Fun stadium-fan portrait. Festive scarf and team-coloured jacket (invented colours, no real logos), joyful energy, stadium bokeh. Same face locked. Photoreal. No readable logos. No text.`,
+    videoHint: "Crowd colour blur. Face locked.",
+  },
+  {
+    category: "Funny",
+    title: "Tourist",
+    body: `${ROLE} ${PRESENCE} Playful VIP-tourist portrait. Slightly over-the-top chic travel outfit, soft landmark bokeh, gentle humour, still elegant and photoreal. Same face locked. No logos. No text.`,
+    videoHint: "Travel light. Face locked.",
+  },
+  {
+    category: "DaryFrame",
+    title: "Cadre",
+    body: `FRAME_ONLY. Do not transform the guest. Keep the original photo exactly as uploaded.`,
+    videoHint: "Still frame only.",
+  },
+  {
+    category: "DaryKids",
+    title: "Parade",
+    body: `${ROLE} ${PRESENCE} CHILD Festival DARY parade look. Same child face and age — never turn them into an adult. Dress them in joyful kid-sized Chadian festival clothes in Chad flag colours: cobalt blue, yellow and red (embroidery/trim only — never a painted flag). Mini-boubou or colourful pagne set, soft cap or ribbon that does not hide the face, playful beads. Sunny DARY parade lane with blue-yellow-red festival banners softly blurred. Magical but photoreal, warm and safe. No logos. No text.`,
+    videoHint: "Banners and cloth drift. Child face locked.",
+  },
+  {
+    category: "DaryKids",
+    title: "Etoile",
+    body: `${ROLE} ${PRESENCE} CHILD imaginative star-night look for Festival DARY. Same child face and age. Soft indigo and gold kid festive outfit inspired by Chadian night skies, gentle cape or embroidered vest, no face covered. Place them under a dreamy Sahel night with big soft stars and warm lantern glow — wonder and imagination, still photoreal. No animals. No logos. No text.`,
+    videoHint: "Lanterns twinkle. Child face locked.",
+  },
+  {
+    category: "DaryKids",
+    title: "Rivage",
+    body: `${ROLE} ${PRESENCE} CHILD southern Chad riverside play look. Same child face and age. Bright cotton play clothes or kid complets in Logone colours (green, yellow, red), barefoot or sandals, joyful expression. Soft dusk on a calm riverbank with neem trees — playful, safe, photoreal. No animals. No logos. No text.`,
+    videoHint: "Water light shimmers. Child face locked.",
+  },
+  {
+    category: "DaryKids",
+    title: "Conte",
+    body: `${ROLE} ${PRESENCE} CHILD village storybook look for Festival DARY. Same child face and age. Story-time festive clothes: patterned kid wrapper or little embroidered tunic, warm earth and gold colours, tiny jewellery that leaves the face clear. Place them in a gentle laterite courtyard at golden hour as if a Chadian folk tale just began — imaginative, cozy, photoreal. No animals. No logos. No text.`,
+    videoHint: "Warm courtyard breeze. Child face locked.",
+  },
+  {
+    category: "DaryKids",
+    title: "Sable",
+    body: `${ROLE} ${PRESENCE} CHILD desert adventure imagination (Tchad north spirit). Same child face and age. Light sand-and-sky kid outfit: soft white or cream tunic, playful indigo sash, optional small scarf that never hides the face. Dunes and soft sunset behind them — adventurous but safe and photoreal. No animals. No logos. No text.`,
+    videoHint: "Sand and cloth drift. Child face locked.",
+  },
+  {
+    category: "DaryKids",
+    title: "Tambour",
+    body: `${ROLE} ${PRESENCE} CHILD festival drum-and-dance look for DARY. Same child face and age. Bright dancing clothes in Chad flag colours only: blue, yellow and red accents, embroidered kid shirt or dress, joyful motion pose still photoreal. Soft stage lights and blurred crowd colour behind — music and celebration energy. No logos. No readable text.`,
+    videoHint: "Soft stage light pulse. Child face locked.",
   },
   {
     category: "Horizon",

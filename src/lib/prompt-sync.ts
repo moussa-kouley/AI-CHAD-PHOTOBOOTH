@@ -77,7 +77,7 @@ async function offerHorizonLooks() {
   });
   for (const booth of booths) {
     const haystack = `${booth.name} ${booth.brand || ""}`.toLowerCase();
-    if (!/tchad|chad|ndjamena|n'djamena|n’djamena|igf|fgi|forum/.test(haystack)) continue;
+    if (!/tchad|chad|ndjamena|n'djamena|n’djamena|dary|festival|sahel/.test(haystack)) continue;
     let selected: string[] = [];
     try {
       selected = JSON.parse(booth.selectedPrompts || "[]") as string[];

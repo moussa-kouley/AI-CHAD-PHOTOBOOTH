@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/db";
-import { requireSession } from "@/lib/auth";
+import { requireWorkspaceRole } from "@/lib/auth";
 import { jsonError, AppError } from "@/lib/errors";
 import { ensureSystemPrompts } from "@/lib/prompt-sync";
 import { compileCustomLook } from "@/lib/custom-look";
 import { apiCopy } from "@/lib/studio-copy";
+import { FEATURE_KEYS, featureEnabled, requireFeature, resolveFeatures, writeAudit } from "@/lib/features";
 import { z } from "zod";
 
 const customSchema = z.object({
@@ -16,15 +17,18 @@ const customSchema = z.object({
 
 export async function GET() {
   try {
-    const session = await requireSession();
+    const { session } = await requireWorkspaceRole("member");
     await ensureSystemPrompts();
+    const features = await resolveFeatures({ workspaceId: session.workspaceId });
+    const or: Array<Record<string, unknown>> = [{ workspaceId: session.workspaceId, scope: "custom", isActive: true }];
+    if (featureEnabled(features, FEATURE_KEYS.prompts_system)) {
+      or.unshift({ scope: "system", isActive: true });
+    }
     const prompts = await prisma.prompt.findMany({
-      where: {
-        OR: [{ scope: "system" }, { workspaceId: session.workspaceId, scope: "custom" }],
-      },
+      where: { OR: or },
       orderBy: [{ category: "asc" }, { title: "asc" }],
     });
-    return Response.json({ prompts });
+    return Response.json({ prompts, features });
   } catch (error) {
     return jsonError(error);
   }
@@ -32,7 +36,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireSession();
+    const { session } = await requireWorkspaceRole("admin");
+    await requireFeature({ workspaceId: session.workspaceId }, FEATURE_KEYS.prompts_customize, "Custom prompts disabled");
     const parsed = customSchema.parse(await request.json());
     const color = parsed.color?.startsWith("#") ? parsed.color : parsed.color ? `#${parsed.color}` : undefined;
     const look = compileCustomLook({ ...parsed, color });
@@ -54,6 +59,12 @@ export async function POST(request: Request) {
         videoHint: look.videoHint,
       },
     });
+    await writeAudit({
+      actorId: session.userId,
+      action: "prompt.create",
+      entityType: "prompt",
+      entityId: prompt.id,
+    });
     return Response.json({ prompt });
   } catch (error) {
     return jsonError(error);
@@ -62,7 +73,8 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const session = await requireSession();
+    const { session } = await requireWorkspaceRole("admin");
+    await requireFeature({ workspaceId: session.workspaceId }, FEATURE_KEYS.prompts_customize, "Custom prompts disabled");
     const id = new URL(request.url).searchParams.get("id");
     if (!id) throw new AppError(400, apiCopy.missingLook, "NO_LOOK");
     const found = await prisma.prompt.findFirst({
@@ -70,6 +82,12 @@ export async function DELETE(request: Request) {
     });
     if (!found) throw new AppError(404, apiCopy.lookNotFound, "NOT_FOUND");
     await prisma.prompt.delete({ where: { id: found.id } });
+    await writeAudit({
+      actorId: session.userId,
+      action: "prompt.delete",
+      entityType: "prompt",
+      entityId: found.id,
+    });
     const booths = await prisma.photobooth.findMany({
       where: { workspaceId: session.workspaceId },
       select: { id: true, selectedPrompts: true },

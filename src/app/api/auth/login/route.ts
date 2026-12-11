@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { createSession, verifyPassword } from "@/lib/auth";
+import { createSession, sessionForUser, verifyPassword } from "@/lib/auth";
 import { loginSchema } from "@/lib/validators";
 import { AppError, jsonError } from "@/lib/errors";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -11,15 +11,19 @@ export async function POST(request: Request) {
     const body = loginSchema.parse(await request.json());
     const user = await prisma.user.findUnique({
       where: { email: body.email.toLowerCase() },
-      include: { memberships: true },
     });
-    if (!user || !(await verifyPassword(body.password, user.passwordHash))) {
+    if (!user || !user.isActive || !(await verifyPassword(body.password, user.passwordHash))) {
       throw new AppError(401, apiCopy.badCredentials, "BAD_CREDENTIALS");
     }
-    const membership = user.memberships[0];
-    if (!membership) throw new AppError(403, apiCopy.noWorkspace, "NO_WORKSPACE");
-    await createSession({ userId: user.id, workspaceId: membership.workspaceId, role: membership.role });
-    return Response.json({ ok: true });
+    const payload = await sessionForUser(user.id);
+    await createSession(payload);
+    const redirectTo =
+      payload.platformRole === "platform"
+        ? "/super"
+        : payload.accountKind === "customer" && !payload.workspaceId
+          ? "/account"
+          : "/app";
+    return Response.json({ ok: true, redirectTo, platformRole: payload.platformRole, accountKind: payload.accountKind });
   } catch (error) {
     return jsonError(error);
   }

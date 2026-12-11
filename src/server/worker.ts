@@ -16,7 +16,7 @@ async function tick() {
   }
 }
 
-logger.info({ intervalMs }, "Studio IA worker started");
+logger.info({ intervalMs }, "Abbaly PhotoBooth worker started");
 void tick();
 setInterval(() => {
   void tick();

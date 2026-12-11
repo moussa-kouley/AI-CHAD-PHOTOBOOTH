@@ -18,15 +18,12 @@ export function AuthFrame({
   return (
     <main className="auth-shell">
       <div className="auth-mesh" aria-hidden="true">
-        <p className="home-watermark">INTERNET</p>
+        <span className="auth-orb auth-orb-a" />
+        <span className="auth-orb auth-orb-b" />
       </div>
       <div className="auth-card">
         <div className="auth-top">
           <BrandMark href="/" />
-          <div className="home-partners auth-partners">
-            <img src="/brand/fgi-tchad.png" alt="FGI Tchad" />
-            <img src="/brand/igf.webp" alt="Internet Governance Forum" className="home-igf" />
-          </div>
         </div>
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
@@ -41,9 +38,7 @@ export function AuthFrame({
 export function AuthSkeleton() {
   return (
     <main className="auth-shell">
-      <div className="auth-mesh" aria-hidden="true">
-        <p className="home-watermark">INTERNET</p>
-      </div>
+      <div className="auth-mesh" aria-hidden="true" />
       <div className="auth-card" role="status" aria-live="polite">
         <div className="auth-skel auth-skel-mark" />
         <div className="auth-skel auth-skel-line" />
@@ -51,7 +46,7 @@ export function AuthSkeleton() {
         <div className="auth-skel auth-skel-field" />
         <div className="auth-skel auth-skel-field" />
         <div className="auth-skel auth-skel-btn" />
-        <p className="auth-wait">Connexion au réseau…</p>
+        <p className="auth-wait">Connexion…</p>
       </div>
     </main>
   );

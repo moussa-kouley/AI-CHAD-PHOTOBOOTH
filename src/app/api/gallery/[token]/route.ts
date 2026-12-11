@@ -1,5 +1,5 @@
 import { jsonError } from "@/lib/errors";
-import { eventGuestBooth } from "@/lib/fgi-agenda";
+import { eventGuestBooth } from "@/lib/dary-agenda";
 import { listLocalGallery } from "@/lib/event-guest";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {

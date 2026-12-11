@@ -1,15 +1,21 @@
 import { prisma } from "@/lib/db";
-import { requireBoothAccess } from "@/lib/auth";
+import { requireBoothAccess, requireWorkspaceRole } from "@/lib/auth";
 import { boothSchema } from "@/lib/validators";
 import { jsonError } from "@/lib/errors";
 import { stampBoothPrints } from "@/lib/jobs";
 import { brandSchema } from "@/lib/brand-schema";
+import { resolveFeatures, writeAudit } from "@/lib/features";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const { booth } = await requireBoothAccess(id);
-    return Response.json({ booth });
+    const features = await resolveFeatures({ boothId: booth.id, workspaceId: booth.workspaceId });
+    const boothFeatures = await prisma.boothFeature.findMany({
+      where: { boothId: booth.id },
+      include: { feature: true },
+    });
+    return Response.json({ booth, features, boothFeatures });
   } catch (error) {
     return jsonError(error);
   }
@@ -18,7 +24,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { booth } = await requireBoothAccess(id);
+    const { booth, session } = await requireBoothAccess(id);
+    await requireWorkspaceRole("admin");
     const raw = await request.json();
     const body = boothSchema.partial().parse({
       ...raw,
@@ -34,6 +41,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         selectedPrompts: body.selectedPrompts ? JSON.stringify(body.selectedPrompts) : undefined,
         deliveryMode: body.deliveryMode,
         videoEnabled: body.videoEnabled,
+        captureMode: body.captureMode,
         isActive: body.isActive,
         brand: body.brand ? JSON.stringify(body.brand) : undefined,
       },
@@ -41,7 +49,33 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.brand) {
       void stampBoothPrints(booth.id);
     }
+    await writeAudit({
+      actorId: session.userId,
+      action: "booth.update",
+      entityType: "photobooth",
+      entityId: booth.id,
+      meta: body,
+    });
     return Response.json({ booth: updated });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const { booth, session } = await requireBoothAccess(id);
+    await requireWorkspaceRole("owner");
+    await prisma.photobooth.delete({ where: { id: booth.id } });
+    await writeAudit({
+      actorId: session.userId,
+      action: "booth.delete",
+      entityType: "photobooth",
+      entityId: booth.id,
+      meta: { name: booth.name },
+    });
+    return Response.json({ ok: true });
   } catch (error) {
     return jsonError(error);
   }

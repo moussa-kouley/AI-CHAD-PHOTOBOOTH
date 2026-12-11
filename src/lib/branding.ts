@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { FRAME_ALIASES, type FrameId } from "./frames";
 import { type BrandKit } from "./brand-schema";
 import { containStill } from "./contain-still";
-import { composeFgiPoster } from "./fgi-poster";
+import { composeDaryPoster } from "./dary-poster";
 import { SOCIAL_H, SOCIAL_W } from "./social";
 import { BRAND } from "./brand";
 
@@ -87,7 +87,7 @@ async function prepareMark(raw: Buffer) {
 async function houseMark(brand: BrandKit, maxW: number, maxH: number, gold: string, paper: string) {
   const size = Math.min(maxW, maxH);
   const dir = path.join(process.cwd(), "public/brand");
-  for (const file of ["studio-ia-tchad.svg", "studio-ia-tchad.png"]) {
+  for (const file of ["abbaly-mark.png", "studio-ia-tchad.svg", "studio-ia-tchad.png"]) {
     try {
       const crest = await readFile(path.join(dir, file));
       return sharp(crest, { density: 288 })
@@ -207,7 +207,7 @@ async function composeSocial(
   const W = SOCIAL_W;
   const H = SOCIAL_H;
   const gold = hex(theme.gold);
-  const event = brand.eventName || BRAND.fr;
+  const event = brand.eventName || BRAND.name;
   const signature = clip(brand.signature || "", 42);
   const showTitle = Boolean(brand.showTitle && event.trim());
   const date = dateFolio(extras);
@@ -310,7 +310,7 @@ export async function composeBrandedStill(
   const frame = resolveFrame(brand.frame);
   const gold = hex(brand.primary);
   if (frame === "poster") {
-    return composeFgiPoster(input, shareUrl);
+    return composeDaryPoster(input, shareUrl, extras?.themeTitle);
   }
   if (frame === "sparkle") {
     return composeSocial(input, brand, shareUrl, extras, {

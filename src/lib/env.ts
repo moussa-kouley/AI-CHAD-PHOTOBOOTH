@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { applyDatabaseUrls } from "./pg-url";
+
+applyDatabaseUrls();
 
 const schema = z.object({
   DATABASE_URL: z.string().optional().default(""),
@@ -6,6 +9,8 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(""),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
+  SUPABASE_DB_PASSWORD: z.string().optional().default(""),
+  SUPABASE_DB_PASSWORD_B64: z.string().optional().default(""),
   APP_URL: z.string().url().default("http://localhost:3000"),
   AUTH_SECRET: z.string().min(32),
   DASHSCOPE_API_KEY: z.string().optional().default(""),
@@ -33,6 +38,7 @@ function isProductionBuild() {
 }
 
 function loadEnv(): Env {
+  applyDatabaseUrls();
   const databaseUrl = blank(process.env.DATABASE_URL);
   const building = isProductionBuild();
 
@@ -42,6 +48,8 @@ function loadEnv(): Env {
     NEXT_PUBLIC_SUPABASE_URL: blank(process.env.NEXT_PUBLIC_SUPABASE_URL),
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: blank(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
     SUPABASE_SERVICE_ROLE_KEY: blank(process.env.SUPABASE_SERVICE_ROLE_KEY),
+    SUPABASE_DB_PASSWORD: blank(process.env.SUPABASE_DB_PASSWORD) || "",
+    SUPABASE_DB_PASSWORD_B64: blank(process.env.SUPABASE_DB_PASSWORD_B64) || "",
     APP_URL: blank(process.env.APP_URL) || (building ? "https://build.local" : undefined),
     AUTH_SECRET:
       blank(process.env.AUTH_SECRET) ||

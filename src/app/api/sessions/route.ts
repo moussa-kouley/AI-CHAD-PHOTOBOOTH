@@ -38,12 +38,16 @@ export async function POST(request: Request) {
     const file = form.get("photo");
     if (!(file instanceof File)) throw new AppError(400, apiCopy.photoRequired, "NO_PHOTO");
 
+    const audience = typeof form.get("audience") === "string" ? String(form.get("audience")) : undefined;
+    const groupKind = typeof form.get("groupKind") === "string" ? String(form.get("groupKind")) : undefined;
     const session = await createEventGuestSession({
       photo: file,
       promptIds: parsed.promptIds?.length ? parsed.promptIds : parsed.promptId ? [parsed.promptId] : [],
       email: parsed.email,
       offlineId: parsed.offlineId,
       boothToken: parsed.boothToken,
+      audience,
+      groupKind,
     });
     return Response.json({ session });
   } catch (error) {

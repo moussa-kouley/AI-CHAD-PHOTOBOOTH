@@ -65,8 +65,8 @@ function FrameSheet({
 
   if (frame.id === "poster") {
     return (
-      <span className="sheet sheet-poster">
-        <img src="/brand/fgi-poster.jpg" alt="" />
+      <span className="sheet sheet-poster sheet-dary">
+        <span className="sheet-dary-mark">Poster</span>
       </span>
     );
   }

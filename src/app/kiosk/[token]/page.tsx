@@ -14,9 +14,15 @@ import { keepScreenAwake, pulse, goBright } from "@/lib/feel";
 import { snapPortrait } from "@/lib/snap";
 import { useBoothLens } from "@/lib/use-booth-lens";
 import { canUseCamera, openUserMedia } from "@/lib/camera";
-import { FgiPoster } from "@/components/fgi-poster";
+import { DaryFrame } from "@/components/dary-frame";
 import { attractCovers } from "@/lib/theme-look";
-import { EVENT_PUBLIC_TOKEN, eventGuestBooth, eventGuestPrompts, eventTemplateByLook } from "@/lib/fgi-agenda";
+import {
+  DARY_GROUP_KINDS,
+  audienceLabel,
+  parseDaryAudience,
+  resolveGroupKind,
+} from "@/lib/dary-audience";
+import { EVENT_PUBLIC_TOKEN, eventGuestBooth, eventGuestPrompts, eventTemplateByLook, templateCover, templateGuest } from "@/lib/dary-agenda";
 import { readApiJson } from "@/lib/api-json";
 
 type Prompt = { id: string; title: string; category: string; scope?: string; body?: string };
@@ -30,6 +36,8 @@ type Booth = {
   eventName: string;
   subtitle: string;
   consentText?: string;
+  captureMode?: string;
+  features?: Record<string, boolean>;
 };
 
 type Step = "attract" | "camera" | "review" | "format" | "style" | "sending" | "queued";
@@ -50,13 +58,29 @@ function KioskDesk() {
   const router = useRouter();
   const search = useSearchParams();
   const lookName = (search.get("look") || "").trim();
+  const audience = parseDaryAudience(search.get("who") || search.get("audience"));
+  const groupKind = resolveGroupKind(audience, search.get("kind") || search.get("groupKind"));
+  const groupMeta = groupKind ? DARY_GROUP_KINDS.find((item) => item.id === groupKind) : null;
+  const whoLabel = audienceLabel(audience, groupKind);
   const eventLook = eventTemplateByLook(lookName);
+  const packName = (search.get("pack") || eventLook?.pack || "").trim();
+  const changeLooksHref =
+    audience === "kids" || eventLook?.pack === "kids"
+      ? `/dary?who=kids&pack=${encodeURIComponent(packName || "kids")}#choix`
+      : audience === "group"
+        ? `/dary?who=group&kind=${encodeURIComponent(groupKind || "mix")}&pack=${encodeURIComponent(packName || "regions")}#choix`
+        : audience
+          ? `/dary?who=${audience}&pack=${encodeURIComponent(packName || "regions")}#choix`
+          : "/dary#qui";
   const isEvent = token === EVENT_PUBLIC_TOKEN;
   const lookLocked = Boolean(eventLook);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [booth, setBooth] = useState<Booth | null>(isEvent ? EVENT_BOOTH : null);
   const [prompts, setPrompts] = useState<Prompt[]>(isEvent ? EVENT_PROMPTS : []);
+  const allowCamera = booth?.features?.camera !== false && booth?.captureMode !== "upload_only";
+  const allowUpload = booth?.features?.upload !== false && booth?.captureMode !== "camera_only";
+  const allowVideo = Boolean(booth?.videoEnabled) && booth?.features?.video !== false;
   const [step, setStep] = useState<Step>("attract");
   const [selected, setSelected] = useState<string[]>(eventLook ? [eventLook.look] : []);
   const [wantVideo, setWantVideo] = useState(false);
@@ -348,7 +372,7 @@ function KioskDesk() {
 
   function acceptPhoto() {
     poke();
-    if (booth?.videoEnabled && !lookLocked) {
+    if (allowVideo && !lookLocked) {
       setStep("format");
       return;
     }
@@ -397,6 +421,8 @@ function KioskDesk() {
       form.set("wantVideo", String(film));
       form.set("consent", "true");
       form.set("offlineId", offlineId);
+      if (audience) form.set("audience", audience);
+      if (groupKind) form.set("groupKind", groupKind);
       if (email) form.set("email", email);
       form.set("photo", photo, guestPhotoFilename(photo));
       return form;
@@ -455,7 +481,7 @@ function KioskDesk() {
     setError("");
   }
 
-  const title = booth?.eventName || booth?.name || BRAND.fr;
+  const title = booth?.eventName || booth?.name || BRAND.name;
   const filePick = (className: string, label: ReactNode, disabled = false) => (
     <label className={className} aria-disabled={disabled}>
       {label}
@@ -477,64 +503,119 @@ function KioskDesk() {
       {error ? <p className="kiosk-toast">{error}</p> : null}
 
       {step === "attract" ? (
-        <section className="relative min-h-dvh overflow-hidden">
+        <section className="relative min-h-dvh overflow-hidden" data-look={eventLook ? "true" : undefined}>
           <div className="attract-stage">
-            {(eventLook?.cover ? [["look", { cover: eventLook.cover }]] as const : covers).map(([name, look], index) =>
+            {(eventLook
+              ? [["look", { cover: templateCover(eventLook, audience, groupKind) }]] as const
+              : covers
+            ).map(([name, look], index) =>
               look.cover ? (
-                <img
+                <div
                   key={name}
-                  src={look.cover}
-                  alt=""
-                  className="attract-still"
+                  className="attract-slide"
                   data-on={eventLook || index === still % Math.max(covers.length, 1) ? "true" : undefined}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
+                >
+                  <img
+                    src={look.cover}
+                    alt=""
+                    className="attract-still-wash"
+                    aria-hidden="true"
+                    loading={index < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                  {!eventLook ? (
+                    <img
+                      src={look.cover}
+                      alt=""
+                      className="attract-still"
+                      loading={index < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                  ) : null}
+                </div>
               ) : null,
             )}
           </div>
           <div className="scene-veil" />
           {eventLook ? (
-            <FgiPoster
-              photo={eventLook.guest}
-              position={eventLook.portrait}
-              className="look-fgi-poster"
-            />
-          ) : null}
-          {operator ? (
-            <Link className="attract-atelier" href={booth?.id ? `/app/booths/${booth.id}` : "/app"}>
-              <Pair en={copy.atelier.en} fr={copy.atelier.fr} />
-            </Link>
-          ) : null}
-          <div className="attract-copy">
-            <div className="attract-desk">
-              <div className="attract-brand">
-                <img src={BRAND.crest} alt="" className="attract-crest" width={48} height={48} />
-                <div className="attract-brand-copy">
-                  <strong>{BRAND.fr}</strong>
-                  <span>{BRAND.name}</span>
+            <div className="look-stage">
+              <div className="look-stage-copy">
+                <div className="attract-brand">
+                  <img src={BRAND.crestDark} alt="" className="attract-crest" width={48} height={48} />
+                  <div className="attract-brand-copy">
+                    <strong>{BRAND.short}</strong>
+                    <span>{BRAND.product}</span>
+                  </div>
                 </div>
-              </div>
-              <p className="eyebrow">{eventLook ? copy.lookPreview.fr : copy.attractHint.fr}</p>
-              <h1 className="hero-title attract-title">{eventLook ? eventLook.title : title}</h1>
-              <PathWhisper className="path-whisper-desk" />
-              <p className="attract-line">
-                {eventLook ? "Votre visage dans l’affiche FGI. Le lieu change autour de vous." : guestSubtitle(booth?.subtitle)}
-              </p>
-              <p className="pair-fr attract-line-en">{eventLook ? copy.lookPreview.en : copy.defaultSubtitle.en}</p>
-              <div className="attract-cta">
-                <button className="btn btn-gold attract-door" type="button" disabled={loading} onClick={() => { void goBright(); setError(""); setCamDenied(false); setFromLibrary(false); setStep("camera"); }}>
-                  <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
-                </button>
-                {filePick("btn btn-ghost attract-door relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading)}
-              </div>
-              {eventLook ? (
-                <Link className="attract-change" href="/#mondes">
+                <p className="eyebrow">{copy.lookPreview.fr}</p>
+                {whoLabel ? (
+                  <p className="look-stage-audience">
+                    {whoLabel}
+                    {groupMeta ? ` · ${groupMeta.hint}` : ""}
+                  </p>
+                ) : null}
+                <p className="look-stage-topic">{eventLook.topic}</p>
+                <h1 className="hero-title attract-title">{eventLook.title}</h1>
+                <p className="attract-line">{eventLook.blurb}</p>
+                {eventLook.frameOnly ? (
+                  <p className="look-stage-audience">Photo originale · cadre DARY seulement</p>
+                ) : (
+                  <p className="pair-fr attract-line-en">
+                    Exemple de style seulement — vos visages restent ceux de la photo.
+                  </p>
+                )}
+                <div className="attract-cta">
+                  {allowCamera ? (
+                    <button className="btn btn-gold attract-door" type="button" disabled={loading} onClick={() => { void goBright(); setError(""); setCamDenied(false); setFromLibrary(false); setStep("camera"); }}>
+                      <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
+                    </button>
+                  ) : null}
+                  {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
+                </div>
+                <Link className="attract-change" href={changeLooksHref}>
                   {copy.changeLook.fr}
                 </Link>
-              ) : null}
+              </div>
+              <DaryFrame
+                photo={templateGuest(eventLook, audience, groupKind)}
+                position={eventLook.portrait}
+                title={eventLook.title}
+                className="look-dary-poster"
+              />
             </div>
-          </div>
+          ) : (
+            <>
+              {operator ? (
+                <Link className="attract-atelier" href={booth?.id ? `/app/booths/${booth.id}` : "/app"}>
+                  <Pair en={copy.atelier.en} fr={copy.atelier.fr} />
+                </Link>
+              ) : null}
+              <div className="attract-copy">
+                <div className="attract-desk">
+                  <div className="attract-brand">
+                    <img src={BRAND.crestDark} alt="" className="attract-crest" width={48} height={48} />
+                    <div className="attract-brand-copy">
+                      <strong>{BRAND.short}</strong>
+                      <span>{BRAND.product}</span>
+                    </div>
+                  </div>
+                  <p className="eyebrow">{copy.attractHint.fr}</p>
+                  <h1 className="hero-title attract-title">{title}</h1>
+                  <PathWhisper className="path-whisper-desk" />
+                  <p className="attract-line">{guestSubtitle(booth?.subtitle)}</p>
+                  <p className="pair-fr attract-line-en">{copy.defaultSubtitle.en}</p>
+                  <div className="attract-cta">
+                    {allowCamera ? (
+                      <button className="btn btn-gold attract-door" type="button" disabled={loading} onClick={() => { void goBright(); setError(""); setCamDenied(false); setFromLibrary(false); setStep("camera"); }}>
+                        <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
+                      </button>
+                    ) : null}
+                    {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </section>
       ) : null}
 
@@ -572,7 +653,7 @@ function KioskDesk() {
               </header>
               <div />
               <div className="cam-desk-dock">
-                {filePick("btn btn-gold camera-ready relative w-full cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />)}
+                {allowUpload ? filePick("btn btn-gold camera-ready relative w-full cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />) : null}
                 <button
                   className="btn btn-ghost mt-3 w-full"
                   type="button"
@@ -620,7 +701,7 @@ function KioskDesk() {
                 {copy.flip.fr}
               </button>
               <button type="button" onClick={() => setAskLens((value) => !value)}>{copy.lensLive.fr}</button>
-              {filePick("relative cursor-pointer overflow-hidden", copy.library.fr)}
+              {allowUpload ? filePick("relative cursor-pointer overflow-hidden", copy.library.fr) : null}
               <button type="button" onClick={() => { resetShot(); setStep("attract"); }}>{copy.back.fr}</button>
             </div>
           </div>
@@ -646,8 +727,8 @@ function KioskDesk() {
               </button>
             </div>
             <div className="camera-tools">
-              {filePick("relative cursor-pointer overflow-hidden", copy.library.fr)}
-              <button type="button" onClick={() => { resetShot(); setStep(fromLibrary ? "attract" : "camera"); }}>{copy.back.fr}</button>
+              {allowUpload ? filePick("relative cursor-pointer overflow-hidden", copy.library.fr) : null}
+              <button type="button" onClick={() => { resetShot(); setStep(fromLibrary ? "attract" : allowCamera ? "camera" : "attract"); }}>{copy.back.fr}</button>
             </div>
           </div>
         </section>
@@ -693,7 +774,7 @@ function KioskDesk() {
                 <h1 className="mt-3 text-4xl">{copy.pick.fr}</h1>
                 <p className="pair-fr mt-2">{copy.pick.en}</p>
               </div>
-              <button type="button" onClick={() => setStep(booth?.videoEnabled ? "format" : "review")} className="shrink-0">
+              <button type="button" onClick={() => setStep(allowVideo ? "format" : "review")} className="shrink-0">
                 <img src={preview} alt="" className="kiosk-style-face" />
               </button>
             </div>
@@ -711,7 +792,7 @@ function KioskDesk() {
             <button className="btn btn-gold w-full" disabled={!selected.length} onClick={() => void submit()}>
               <Pair en={make.en} fr={make.fr} />
             </button>
-            <button className="btn btn-quiet mt-3 w-full" type="button" onClick={() => setStep(booth?.videoEnabled ? "format" : "review")}>
+            <button className="btn btn-quiet mt-3 w-full" type="button" onClick={() => setStep(allowVideo ? "format" : "review")}>
               <Pair en={copy.back.en} fr={copy.back.fr} />
             </button>
           </div>

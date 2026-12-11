@@ -85,7 +85,16 @@ export default function DashboardPage() {
         <h1 className="mt-3 text-5xl leading-[0.95] md:text-6xl">{workspaceName || studio.floor.yourBooths}</h1>
         <p className="mt-5 max-w-md text-[#c6bba8]">{studio.floor.lead}</p>
         {demoMode ? <p className="mt-4 text-sm text-[#9c9588]">{studio.floor.demo}</p> : null}
-        {error ? <p className="mt-4 text-red-300">{error}</p> : null}
+        {error ? (
+          <div className="mt-4 space-y-2">
+            <p className="text-red-300">{error}</p>
+            {/données|database|DB_/i.test(error) ? (
+              <p className="text-sm text-[#c8a25a]">
+                Database not connected. Follow <Link href="/setup" className="underline">setup</Link> then restart the app.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <form onSubmit={createBooth} className="floor-create mt-10">
           <label className="field-wrap">
             <span>{studio.floor.newBooth}</span>
@@ -121,6 +130,22 @@ export default function DashboardPage() {
                   <Link className="btn btn-gold" href={`/app/booths/${booth.id}`}>{studio.floor.dress}</Link>
                   <Link className="btn btn-ghost" prefetch href={`/kiosk/${booth.publicToken}`}>{studio.floor.kiosk}</Link>
                   <Link className="btn btn-quiet" href={`/g/${booth.publicToken}`}>{studio.floor.wall}</Link>
+                  <button
+                    className="btn btn-quiet"
+                    type="button"
+                    onClick={async () => {
+                      if (!confirm(`Delete booth “${booth.name}”?`)) return;
+                      const response = await fetch(`/api/booths/${booth.id}`, { method: "DELETE" });
+                      if (!response.ok) {
+                        const data = await response.json().catch(() => ({}));
+                        setError(typeof data.error === "string" ? data.error : "Delete failed");
+                        return;
+                      }
+                      await load();
+                    }}
+                  >
+                    Delete
+                  </button>
                 </div>
               </article>
             ))

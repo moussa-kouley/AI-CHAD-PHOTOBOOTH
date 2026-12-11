@@ -65,6 +65,17 @@ export default function GenerationsPage() {
               <h2 className="text-lg">{item.title}</h2>
               <p className="text-[0.62rem] uppercase tracking-[0.18em] text-[#9c9588]">{item.booth}</p>
             </div>
+            <button
+              type="button"
+              className="btn btn-quiet mt-2"
+              onClick={async () => {
+                if (!confirm("Delete generation?")) return;
+                await fetch(`/api/generations?id=${item.id}`, { method: "DELETE" });
+                setItems((prev) => prev.filter((row) => row.id !== item.id));
+              }}
+            >
+              Delete
+            </button>
           </article>
         ))}
       </section>

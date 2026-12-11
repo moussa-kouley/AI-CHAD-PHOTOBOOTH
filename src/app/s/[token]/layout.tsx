@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       locale: "fr_TD",
       type: "website",
-      siteName: BRAND.fr,
+      siteName: BRAND.name,
       url,
       images: image ? [{ url: image, width: 1080, height: 1350, type: "image/jpeg", alt: title }] : [],
     },

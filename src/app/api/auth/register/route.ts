@@ -22,10 +22,13 @@ export async function POST(request: Request) {
       },
     });
 
+    const freePlan = await prisma.plan.findUnique({ where: { key: "free" } });
     const workspace = await prisma.workspace.create({
       data: {
         name: body.workspaceName,
-        credits: 40,
+        plan: freePlan?.key || "free",
+        planId: freePlan?.id,
+        credits: freePlan?.creditsGrant ?? 40,
         memberships: { create: { userId: user.id, role: "owner" } },
       },
     });
@@ -48,8 +51,14 @@ export async function POST(request: Request) {
       },
     });
 
-    await createSession({ userId: user.id, workspaceId: workspace.id, role: "owner" });
-    return Response.json({ ok: true });
+    await createSession({
+      userId: user.id,
+      workspaceId: workspace.id,
+      role: "owner",
+      platformRole: "none",
+      accountKind: "staff",
+    });
+    return Response.json({ ok: true, redirectTo: "/app" });
   } catch (error) {
     return jsonError(error);
   }

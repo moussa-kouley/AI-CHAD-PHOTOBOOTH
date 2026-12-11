@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FgiPoster } from "@/components/fgi-poster";
-import { EVENT_TEMPLATES } from "@/lib/fgi-agenda";
+import { EVENT_TEMPLATES } from "@/lib/dary-agenda";
 
-const CYCLE_MS = 5200;
+const CYCLE_MS = 4800;
 
+/** Compact rotating region preview — used only if a page embeds it. */
 export function HomeLiveStill() {
   const [tick, setTick] = useState(0);
 
@@ -14,26 +14,22 @@ export function HomeLiveStill() {
     return () => window.clearInterval(id);
   }, []);
 
-  const count = EVENT_TEMPLATES.length;
-  const index = tick % count;
-  const featured = EVENT_TEMPLATES[index];
+  const featured = EVENT_TEMPLATES[tick % EVENT_TEMPLATES.length];
 
   return (
-    <figure className="home-live-still" suppressHydrationWarning>
-      {EVENT_TEMPLATES.map((item, coverIndex) => (
-        <FgiPoster
+    <figure className="home-live-still dary-live-still" suppressHydrationWarning>
+      {EVENT_TEMPLATES.map((item, index) => (
+        <img
           key={item.slug}
-          photo={item.guest}
-          position={item.portrait}
-          className={coverIndex === index ? "home-fgi-live is-on" : "home-fgi-live"}
+          src={item.cover}
+          alt=""
+          className={index === tick % EVENT_TEMPLATES.length ? "dary-live-img is-on" : "dary-live-img"}
+          style={{ objectPosition: item.portrait }}
         />
       ))}
       <figcaption className="home-caption">
         <b>{featured.title}</b>
-        <span>Affiche FGI · {featured.topic}</span>
-        <small>
-          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-        </small>
+        <span>{featured.topic}</span>
       </figcaption>
     </figure>
   );

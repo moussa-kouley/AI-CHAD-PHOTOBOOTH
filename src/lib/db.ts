@@ -2,15 +2,22 @@ import { PrismaClient } from "@prisma/client";
 import { AppError } from "./errors";
 import { apiCopy } from "./studio-copy";
 import { isPrismaConnectable } from "./db-ready";
+import { applyDatabaseUrls } from "./pg-url";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export { isPrismaConnectable };
 
+applyDatabaseUrls();
+
 function datasourceUrl() {
+  applyDatabaseUrls();
   const url = process.env.DATABASE_URL || "";
-  if (!url || url.includes("connection_limit=")) return url || undefined;
-  return `${url}${url.includes("?") ? "&" : "?"}connection_limit=1`;
+  if (!url) return undefined;
+  // Pooler: allow a few parallel queries (overview/me). Avoid connection_limit=1 — it serializes everything.
+  if (url.includes("connection_limit=")) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}connection_limit=5&pool_timeout=20`;
 }
 
 function getClient() {

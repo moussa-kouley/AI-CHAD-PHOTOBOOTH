@@ -163,7 +163,7 @@ export default function SharePage() {
     try {
       if (current?.image && (await shareFramedImage(current.image, SOCIAL_FILENAME))) return;
       if (navigator.share) {
-        await navigator.share({ title: current?.title || BRAND.fr, url: shareUrl });
+        await navigator.share({ title: current?.title || BRAND.name, url: shareUrl });
         return;
       }
     } catch (error) {
@@ -182,25 +182,25 @@ export default function SharePage() {
   }
 
   return (
-    <main className="souvenir mx-auto min-h-dvh max-w-lg pb-10" data-desk={desk}>
-      <header className="no-print flex items-end justify-between px-5 pt-6">
+    <main className="souvenir mx-auto min-h-dvh max-w-lg pb-4" data-desk={desk}>
+      <header className="no-print flex items-end justify-between px-5 pt-4">
         <div>
           <KioskSteps at={3} done={Boolean(current?.image)} />
-          <h1 className="mt-4 text-3xl md:text-4xl">{current?.image ? current.title : copy.entering.fr}</h1>
-          {!current?.image ? <p className="pair-fr mt-2">{copy.entering.en}</p> : (
-            <p className="mt-2 text-sm text-[#9c9588]">{ready} / {photos.length || 1}</p>
+          <h1 className="mt-2 text-2xl md:text-3xl">{current?.image ? current.title : copy.entering.fr}</h1>
+          {!current?.image ? <p className="pair-fr mt-1">{copy.entering.en}</p> : (
+            <p className="mt-1 text-xs text-[#9c9588]">{ready} / {photos.length || 1}</p>
           )}
         </div>
         {session?.original ? (
           <button type="button" onClick={() => setShowSource((value) => !value)} className="text-left">
-            <img src={session.original} alt={copy.youAlt.fr} className="h-16 w-12 object-contain bg-[#101010]" />
-            <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.18em] text-[#9c9588]">{showSource ? copy.look.fr : copy.you.fr}</span>
+            <img src={session.original} alt={copy.youAlt.fr} className="h-12 w-9 object-contain bg-[#101010]" />
+            <span className="mt-1 block text-[0.55rem] uppercase tracking-[0.18em] text-[#9c9588]">{showSource ? copy.look.fr : copy.you.fr}</span>
           </button>
         ) : null}
       </header>
       {error ? <p className="px-5 pt-4 text-red-300">{error}</p> : null}
 
-      <section className="print-sheet mt-5 px-4" {...swipe}>
+      <section className="print-sheet mt-3 px-4" {...swipe}>
         {showSource && session?.original ? (
           <img src={session.original} alt={copy.sourceAlt.fr} className="souvenir-still" />
         ) : current?.image ? (
@@ -225,7 +225,7 @@ export default function SharePage() {
       </section>
 
       {current?.image ? (
-        <div className="no-print souvenir-actions mt-5 px-5">
+        <div className="no-print souvenir-actions mt-3 px-5">
           <figure className="souvenir-qr">
             {qr ? <img src={qr} alt={copy.souvenirQr.fr} /> : null}
             <figcaption>
@@ -233,16 +233,16 @@ export default function SharePage() {
             </figcaption>
           </figure>
           {session?.kioskPath ? (
-            <Link className="btn btn-gold camera-ready w-full souvenir-next" href={session.kioskPath?.includes("fgi2026") ? "/#mondes" : session.kioskPath}>
+            <Link className="btn btn-gold w-full souvenir-next" href={session.kioskPath?.includes("dary2026") || session.kioskPath?.includes("fgi2026") ? "/dary" : session.kioskPath}>
               <Pair en={copy.next.en} fr={copy.next.fr} />
             </Link>
           ) : null}
           {!desk ? (
             <>
-              <button className="btn btn-ghost camera-ready w-full" type="button" disabled={keeping} onClick={() => void keepPrint()}>
+              <button className="btn btn-ghost w-full" type="button" disabled={keeping} onClick={() => void keepPrint()}>
                 <Pair en={copy.keepPhone.en} fr={copy.keepPhone.fr} />
               </button>
-              <button className="btn btn-ghost camera-ready w-full" type="button" disabled={sharing} onClick={() => void sharePrint()}>
+              <button className="btn btn-ghost w-full" type="button" disabled={sharing} onClick={() => void sharePrint()}>
                 <Pair en={copy.shareFile.en} fr={copy.shareFile.fr} />
               </button>
               <a className="btn btn-ghost w-full" href={downloadUrl} download={SOCIAL_FILENAME}>
@@ -255,12 +255,12 @@ export default function SharePage() {
           ) : null}
           <form onSubmit={sendEmail} className="souvenir-mail">
             <input className="field" type="email" required placeholder={copy.email.fr} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            <button className="btn btn-gold camera-ready w-full" type="submit">
+            <button className="btn btn-gold w-full" type="submit">
               <Pair en={copy.mail.en} fr={copy.mail.fr} />
             </button>
-            {mailNote ? <p className="text-sm text-[#c8a25a]">{mailNote}</p> : null}
+            {mailNote ? <p className="text-xs text-[#c8a25a]">{mailNote}</p> : null}
           </form>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <button className="btn btn-ghost" type="button" onClick={() => window.print()}>
               <Pair en={copy.print.en} fr={copy.print.fr} />
             </button>

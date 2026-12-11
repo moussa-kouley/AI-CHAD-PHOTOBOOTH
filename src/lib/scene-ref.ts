@@ -24,13 +24,44 @@ async function containPad(input: Buffer, width: number, height: number, quality 
     .toBuffer();
 }
 
-/** Smaller JPEG for the model API. Pad/downscale here, not in storage. */
+/** Guest JPEG for the model API — keep face detail high. Pad/downscale here, not in storage. */
 export async function wanWorkingCopy(input: Buffer) {
   if (input.length < 4000) {
     throw new Error("Guest photo is too small to send to Wan");
   }
-  const jpeg = await containPad(input, WAN_W, WAN_H, 82);
+  const jpeg = await containPad(input, WAN_W, WAN_H, 92);
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+}
+
+/**
+ * Place/wardrobe mood only: heavy blur so faces in sample covers cannot be copied.
+ * Prefer skipping style refs entirely for identity-critical looks.
+ */
+export async function moodOnlyStyleDataUrl(coverPath?: string | null) {
+  if (!coverPath) return null;
+  const key = `mood:${coverPath}`;
+  const cached = sceneCache.get(key);
+  if (cached) return cached;
+  const pending = loadMoodCover(coverPath);
+  sceneCache.set(key, pending);
+  return pending;
+}
+
+async function loadMoodCover(coverPath: string) {
+  const full = path.join(process.cwd(), "public", coverPath.replace(/^\//, ""));
+  try {
+    const raw = await readFile(full);
+    const jpeg = await sharp(raw)
+      .rotate()
+      .resize(WAN_W, WAN_H, { fit: "cover", position: "centre", kernel: sharp.kernel.cubic })
+      .blur(28)
+      .modulate({ saturation: 1.05, brightness: 0.98 })
+      .jpeg({ quality: 70, mozjpeg: true })
+      .toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 export async function sceneDataUrl(title: string) {
@@ -41,10 +72,19 @@ export async function sceneDataUrl(title: string) {
   return pending;
 }
 
-async function loadScene(title: string) {
-  const look = themeLook(title);
-  if (!look.cover || look.plate === false) return null;
-  const full = path.join(process.cwd(), "public", look.cover.replace(/^\//, ""));
+/** Style reference from a public cover path (wardrobe/place only — ignore people in it). */
+export async function coverStyleDataUrl(coverPath?: string | null) {
+  if (!coverPath) return null;
+  const key = `cover:${coverPath}`;
+  const cached = sceneCache.get(key);
+  if (cached) return cached;
+  const pending = loadCover(coverPath);
+  sceneCache.set(key, pending);
+  return pending;
+}
+
+async function loadCover(coverPath: string) {
+  const full = path.join(process.cwd(), "public", coverPath.replace(/^\//, ""));
   try {
     const raw = await readFile(full);
     const jpeg = await containPad(raw, WAN_W, WAN_H, 80);
@@ -52,6 +92,13 @@ async function loadScene(title: string) {
   } catch {
     return null;
   }
+}
+
+async function loadScene(title: string) {
+  const look = themeLook(title);
+  // Use cover as wardrobe/place style reference even when plate is false (Dary looks).
+  // People in the cover must be ignored by the model (CAST LOCK in the prompt).
+  return loadCover(look.cover || "");
 }
 
 /** Padded Wan working copy from a data URL. Never write this over the stored original. */

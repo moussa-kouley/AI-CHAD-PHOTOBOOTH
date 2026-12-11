@@ -16,9 +16,22 @@ export default function LoginPage() {
     router.prefetch("/app");
     const control = new AbortController();
     fetch("/api/me", { signal: control.signal })
-      .then((response) => readApiJson<{ user?: unknown }>(response))
+      .then((response) =>
+        readApiJson<{
+          user?: { platformRole?: string };
+          accountKind?: string;
+          workspace?: { id?: string } | null;
+        }>(response),
+      )
       .then((data) => {
-        if (data.user) window.location.replace("/app");
+        if (!data.user) return;
+        const next =
+          data.user.platformRole === "platform"
+            ? "/super"
+            : data.accountKind === "customer" && !data.workspace?.id
+              ? "/account"
+              : "/app";
+        window.location.replace(next);
       })
       .catch(() => undefined);
     return () => control.abort();
@@ -35,13 +48,17 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
       });
-      const data = await readApiJson<{ error?: string }>(response);
+      const data = await readApiJson<{ error?: string; code?: string; redirectTo?: string }>(response);
       if (!response.ok) {
-        setError(typeof data.error === "string" ? data.error : studio.auth.loginFail);
+        if (data.code === "DB_UNAVAILABLE") {
+          setError(`${typeof data.error === "string" ? data.error : studio.auth.loginFail} → /setup`);
+        } else {
+          setError(typeof data.error === "string" ? data.error : studio.auth.loginFail);
+        }
         setPending(false);
         return;
       }
-      window.location.assign("/app");
+      window.location.assign(data.redirectTo || "/app");
     } catch {
       setError(studio.auth.loginFail);
       setPending(false);
@@ -51,11 +68,13 @@ export default function LoginPage() {
   return (
     <AuthFrame
       eyebrow="Connexion"
-      title="Entrer dans le réseau."
-      lead="Réservé à l’équipe du booth. Les invités choisissent un monde sur la page d’accueil."
+      title="Entre. Pilote. Expédie."
+      lead="Super admin, studio ou client souvenirs — un login. Les invités kiosk n’en ont pas besoin."
       footer={
         <>
-          Invité du forum ? <Link href="/#mondes">Choisir un monde</Link>
+          <Link href="/register/guest">Compte client</Link>
+          {" · "}
+          <Link href="/">Accueil produit</Link>
         </>
       }
     >

@@ -1,16 +1,16 @@
 {
-  "name": "Studio IA Tchad",
-  "short_name": "Studio IA",
-  "start_url": "/",
+  "name": "Abbaly PhotoBooth",
+  "short_name": "Abbaly",
+  "start_url": "/kiosk/dary2026",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050508",
-  "theme_color": "#050508",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "icons": [
     {
-      "src": "/brand/studio-ia-tchad.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/brand/abbaly-mark.png",
+      "sizes": "128x128",
+      "type": "image/png",
       "purpose": "any"
     },
     {

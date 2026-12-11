@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import { RegisterServiceWorker } from "@/components/register-sw";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
@@ -16,6 +15,7 @@ const display = localFont({
   display: "swap",
   adjustFontFallback: "Times New Roman",
   fallback: ["Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", "serif"],
+  preload: true,
 });
 
 const sans = localFont({
@@ -26,6 +26,7 @@ const sans = localFont({
   display: "swap",
   adjustFontFallback: "Arial",
   fallback: ["Avenir Next", "Segoe UI", "ui-sans-serif", "system-ui", "sans-serif"],
+  preload: true,
 });
 
 function siteUrl() {
@@ -38,85 +39,50 @@ function siteUrl() {
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: BRAND.short,
+  title: BRAND.name,
   description: BRAND.description,
-  applicationName: BRAND.fr,
+  applicationName: BRAND.name,
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: BRAND.crest, type: "image/svg+xml" },
+      { url: BRAND.crestRaster, type: "image/png", sizes: "128x128" },
       { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/brand/favicon-64.png", type: "image/png", sizes: "64x64" },
     ],
-    apple: [{ url: BRAND.crestRaster, sizes: "180x180" }],
+    apple: [{ url: BRAND.crestRaster, sizes: "128x128" }],
   },
   openGraph: {
-    title: BRAND.fr,
+    title: BRAND.name,
     description: BRAND.description,
     locale: "fr_TD",
     type: "website",
-    siteName: BRAND.fr,
-    images: [{ url: BRAND.crestRaster, width: 512, height: 512, alt: BRAND.fr }],
+    siteName: BRAND.name,
+    images: [{ url: BRAND.crestRaster, width: 128, height: 128, alt: BRAND.name }],
   },
   twitter: {
     card: "summary",
-    title: BRAND.fr,
+    title: BRAND.name,
     description: BRAND.description,
     images: [BRAND.crestRaster],
   },
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: BRAND.short },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: BRAND.name },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050508",
+  themeColor: "#070b14",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
 };
 
-const STRIP_PREVIEW_ATTRS = `(function(){
-  function wipe(node){
-    if (!node || !node.removeAttribute) return;
-    if (node.hasAttribute && node.hasAttribute("data-cursor-ref")) node.removeAttribute("data-cursor-ref");
-  }
-  function scan(){
-    var nodes = document.querySelectorAll("[data-cursor-ref]");
-    for (var i = 0; i < nodes.length; i++) wipe(nodes[i]);
-  }
-  scan();
-  var obs = new MutationObserver(function(muts){
-    for (var i = 0; i < muts.length; i++) {
-      var m = muts[i];
-      if (m.type === "attributes") wipe(m.target);
-      else if (m.addedNodes) {
-        for (var j = 0; j < m.addedNodes.length; j++) {
-          var n = m.addedNodes[j];
-          wipe(n);
-          if (n && n.querySelectorAll) {
-            var inner = n.querySelectorAll("[data-cursor-ref]");
-            for (var k = 0; k < inner.length; k++) wipe(inner[k]);
-          }
-        }
-      }
-    }
-  });
-  obs.observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:["data-cursor-ref"]});
-  function stop(){ try { obs.disconnect(); } catch (e) {} }
-  window.addEventListener("load", function(){ setTimeout(stop, 2000); });
-})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning>
       <body className={`${display.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
-        <Script id="strip-preview-attrs" strategy="beforeInteractive">
-          {STRIP_PREVIEW_ATTRS}
-        </Script>
-        <div className="app-backdrop" aria-hidden="true">
-          <img src="/assets/africa-future-backdrop.webp" alt="" decoding="async" />
-        </div>
+        {/* CSS-only atmosphere — no global image download on every route */}
+        <div className="app-backdrop" aria-hidden="true" />
         <RegisterServiceWorker />
         <div className="app-stage">{children}</div>
       </body>
