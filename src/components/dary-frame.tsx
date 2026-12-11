@@ -1,5 +1,11 @@
 import { DARY_DATES_SHORT } from "@/lib/dary-agenda";
-import { DARY_FACE_POSITION, daryLogoCss, daryPhotoHoleCss } from "@/lib/dary-poster-box";
+import {
+  DARY_FACE_POSITION,
+  DARY_LOGO_DRAFT_CAPTION,
+  DARY_LOGO_DRAFT_LABEL,
+  daryLogoCss,
+  daryPhotoHoleCss,
+} from "@/lib/dary-poster-box";
 
 type Props = {
   photo: string;
@@ -29,14 +35,16 @@ export function DaryFrame({
         draggable={false}
         style={{ ...hole, objectPosition: position }}
       />
-      <img
-        className="dary-frame-brand-art"
-        src="/brand/dary-festival.jpg"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        style={daryLogoCss()}
-      />
+      <div className="dary-frame-brand" style={daryLogoCss()} aria-hidden="true">
+        <img
+          className="dary-frame-brand-art"
+          src="/brand/dary-festival.jpg"
+          alt=""
+          draggable={false}
+        />
+        <span className="dary-frame-brand-draft">{DARY_LOGO_DRAFT_LABEL}</span>
+        <span className="dary-frame-brand-note">{DARY_LOGO_DRAFT_CAPTION}</span>
+      </div>
       <p className="dary-frame-meta">
         {title ? <span>{title}</span> : null}
         <b>{DARY_DATES_SHORT}</b>

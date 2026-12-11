@@ -22,15 +22,20 @@ export function pulse(kind: "tap" | "count" | "flash" = "tap") {
   }
 }
 
-export async function goBright() {
+/**
+ * Optional staff/wall fullscreen only — never call from the guest booth path.
+ * Pass `{ force: true }` from an explicit live-wall / operator control.
+ */
+export async function goBright(opts?: { force?: boolean }) {
+  if (!opts?.force) return;
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
   } catch {
-    // kiosk browsers often block this until a later tap
+    // browsers often block until a later gesture
   }
 }
 
-/** Exit Fullscreen API before getUserMedia — iOS often hides or fails the camera prompt while immersive. */
+/** Exit Fullscreen API if somehow active (e.g. staff wall). Safe no-op otherwise. */
 export async function leaveBright() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();

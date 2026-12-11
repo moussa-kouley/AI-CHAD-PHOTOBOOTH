@@ -31,7 +31,6 @@
 html, body {
   margin: 0;
   min-height: 100%;
-  overscroll-behavior: none;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans-stack);
@@ -228,30 +227,38 @@ body:has(.home-dary) {
   top: 0;
   z-index: 20;
   display: block;
-  height: 3px;
-  background: linear-gradient(90deg, var(--chad-blue) 0 33.33%, var(--chad-gold) 33.33% 66.66%, var(--chad-red) 66.66% 100%);
+  box-sizing: border-box;
+  height: calc(3px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: #0b0907;
+  background-image: linear-gradient(90deg, var(--chad-blue) 0 33.33%, var(--chad-gold) 33.33% 66.66%, var(--chad-red) 66.66% 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  background-position: 0 100%;
 }
 
 .home-bar {
   position: sticky;
-  top: 3px;
+  top: calc(3px + env(safe-area-inset-top, 0px));
   z-index: 19;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1.4rem;
-  background: rgba(11, 9, 7, 0.88);
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.7rem 1.15rem;
+  background: rgba(11, 9, 7, 0.92);
   border-bottom: 1px solid rgba(228, 160, 74, 0.18);
   backdrop-filter: blur(18px);
 }
 
 .home-bar-end {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.85rem 1.15rem;
+  gap: 0.65rem 0.9rem;
+  min-width: 0;
 }
 
 .home-bar nav {
@@ -262,6 +269,7 @@ body:has(.home-dary) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #f4ede2;
+  white-space: nowrap;
 }
 
 .home-bar nav a {
@@ -274,26 +282,28 @@ body:has(.home-dary) {
   align-items: center;
   min-height: 2.35rem;
   padding: 0 0.9rem;
-  border: 1px solid rgba(126, 200, 255, 0.45);
-  color: #7ec8ff;
+  border: 1px solid rgba(228, 160, 74, 0.45);
+  color: #f5c518;
 }
 
 .home-nav-login {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border: 2px solid var(--shadow);
+  flex: none;
+  min-height: 2.45rem;
+  padding: 0 0.95rem;
+  border: 2px solid #0b0907;
   border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.72rem;
+  background: var(--chad-gold);
+  color: #0b0907;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: var(--btn-shadow);
+  box-shadow: 0 3px 0 #050403;
+  white-space: nowrap;
 }
 
 /* —— SaaS landing · Abbaly PhotoBooth night gala —— */
@@ -319,24 +329,31 @@ body:has(.home-dary) {
   top: 0;
   z-index: 30;
   display: block;
-  height: 4px;
-  background: linear-gradient(
+  box-sizing: border-box;
+  height: calc(4px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: #fff;
+  background-image: linear-gradient(
     90deg,
     var(--chad-blue) 0 33.33%,
     var(--chad-gold) 33.33% 66.66%,
     var(--chad-red) 66.66% 100%
   );
+  background-repeat: no-repeat;
+  background-size: 100% 4px;
+  background-position: 0 100%;
 }
 
 .saas-bar {
   position: sticky;
-  top: 4px;
+  top: calc(4px + env(safe-area-inset-top, 0px));
   z-index: 19;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem clamp(1rem, 3vw, 1.6rem);
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.7rem clamp(0.9rem, 3vw, 1.6rem);
   background: #fff;
   border-bottom: 1px solid rgba(6, 16, 31, 0.1);
   color: #06101f;
@@ -349,10 +366,11 @@ body:has(.home-dary) {
 
 .saas-bar-end {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem 1rem;
+  gap: 0.65rem 0.9rem;
+  min-width: 0;
 }
 
 .saas-bar nav {
@@ -1059,15 +1077,56 @@ body:has(.home-dary) {
 }
 
 @media (max-width: 720px) {
-  .saas-bar nav {
+  .saas-bar,
+  .home-bar {
+    padding: 0.55rem 0.85rem;
+    gap: 0.55rem;
+  }
+
+  .saas-bar nav,
+  .home-bar nav {
     display: none;
   }
 
+  .saas-bar .brand-logo,
+  .home-bar .brand-logo {
+    height: 1.25rem;
+  }
+
+  .saas-bar .brand-product-only,
+  .home-bar .brand-product-only {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+  }
+
+  .saas-login,
+  .home-nav-login {
+    min-height: 2.35rem;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.66rem;
+  }
+
+  .saas-hero {
+    min-height: min(78dvh, 38rem);
+  }
+
   .saas-hero-copy {
-    margin-left: 1rem;
-    padding: 3.2rem 0 3.5rem;
-    width: min(100% - 1.6rem, 40rem);
+    margin: 0 auto;
+    padding: 2.4rem 1rem 2.8rem;
+    width: min(100%, 40rem);
     max-width: none;
+    text-align: left;
+  }
+
+  .saas-hero-cta {
+    width: 100%;
+  }
+
+  .saas-hero-cta .btn,
+  .saas-band-cta .btn {
+    width: 100%;
+    min-height: 3rem;
+    justify-content: center;
   }
 
   /* Park joy in the moments strip; keep hero type clean. */
@@ -1075,14 +1134,13 @@ body:has(.home-dary) {
     display: none;
   }
 
-  .saas-hero-cta .btn,
-  .saas-band-cta .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
   .saas-moment-label {
     display: none;
+  }
+
+  .saas-alive-head,
+  .saas-band-copy {
+    width: min(100% - 1.6rem, 42rem);
   }
 }
 
@@ -1717,7 +1775,7 @@ body:has(.home-dary) {
     max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .look-stage-panel {
@@ -1896,14 +1954,58 @@ section[data-look="true"] .scene-veil {
   background: transparent;
 }
 
-.dary-frame-brand-art {
+.dary-frame-brand {
   position: absolute;
   z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.dary-frame-brand-art {
   display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: 50%;
+  opacity: 0.9;
   box-shadow: 0 8px 22px rgba(18, 40, 104, 0.28);
-  pointer-events: none;
+}
+
+.dary-frame-brand-draft {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 1;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  padding: 0.18em 0.55em;
+  border-radius: 0.12em;
+  background: #1a3a8f;
+  color: #fff8e7;
+  font-size: max(0.42rem, 2.05cqw);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(11, 27, 74, 0.35);
+}
+
+.dary-frame-brand-note {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.12rem);
+  transform: translateX(-50%);
+  max-width: 140%;
+  color: #122868;
+  font-size: max(0.38rem, 1.55cqw);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  white-space: nowrap;
+  opacity: 0.9;
 }
 
 .dary-frame-mark {
@@ -2558,13 +2660,10 @@ section[data-look="true"] .scene-veil {
 }
 
 /* iPad portrait — fill height, large centered preview + CTAs */
-@media (max-width: 1100px) and (orientation: portrait) {
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
   .look-stage {
-    height: 100dvh;
-    height: 100svh;
-    max-height: 100dvh;
-    max-height: 100svh;
-    overflow: hidden;
+    min-height: 100dvh;
+    min-height: 100svh;
     align-content: center;
   }
 
@@ -2613,19 +2712,88 @@ section[data-look="true"] .scene-veil {
   }
 }
 
-/* Phone compact */
-@media (max-width: 699px) and (orientation: portrait) {
+/* Phone — stack cleanly, no clipped brand, no forced fullscreen trap */
+@media (max-width: 699px) {
+  .look-stage {
+    min-height: 100dvh;
+    min-height: 100svh;
+    height: auto;
+    max-height: none;
+    align-content: start;
+    place-items: start center;
+    overflow: visible;
+    padding:
+      max(0.55rem, env(safe-area-inset-top, 0px))
+      max(0.85rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px))
+      max(0.85rem, env(safe-area-inset-left, 0px));
+  }
+
+  .look-stage-panel {
+    width: min(100%, 26rem);
+    gap: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .look-stage-intro .attract-brand {
+    margin: 0 0 0.2rem;
+    gap: 0.28rem;
+  }
+
+  .look-stage .attract-crest {
+    height: 1.35rem;
+  }
+
+  .look-stage .attract-brand-copy strong {
+    font-size: 0.95rem;
+  }
+
+  .look-stage .attract-brand-copy span {
+    font-size: 0.55rem;
+  }
+
   .look-stage .look-dary-poster {
-    width: min(15.5rem, 68vw);
-    max-height: min(34dvh, 19rem);
+    width: min(14.5rem, 64vw);
+    max-height: min(30dvh, 17rem);
   }
 
   .look-stage .attract-title {
-    font-size: clamp(2.15rem, 9vw, 2.8rem);
+    font-size: clamp(1.9rem, 8vw, 2.45rem);
+  }
+
+  .look-stage-topic {
+    font-size: 0.66rem;
+  }
+
+  .look-stage-audience {
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+  }
+
+  .look-stage-lead,
+  .look-stage .attract-line {
+    margin-top: 0.22rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .look-stage-note {
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
   }
 
   .look-stage .booth-actions {
     grid-template-columns: 1fr;
+    margin-top: 0.55rem;
+    max-width: none;
+  }
+
+  .look-stage .attract-door {
+    min-height: 3.75rem;
+  }
+
+  .look-stage .booth-link-tertiary {
+    margin-top: 0.4rem;
   }
 }
 
@@ -3442,20 +3610,14 @@ body:has(.souvenir),
 body:has(.home-dary-kiosk) {
   background: #0b0907;
   color: #f4ede2;
-  height: 100%;
-  overflow-x: hidden;
-  overscroll-behavior: none;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body:has(.kiosk-shell),
 body:has(.souvenir) {
-  /* Guided Access / standalone booth: lock vertical bounce */
   position: relative;
   min-height: 100dvh;
   min-height: 100svh;
-  overflow: hidden;
 }
 
 .kiosk-shell,
@@ -3485,31 +3647,18 @@ body:has(.souvenir) {
 .kiosk-shell {
   min-height: 100dvh;
   min-height: 100svh;
-  height: 100dvh;
-  height: 100svh;
-  max-height: 100dvh;
-  max-height: 100svh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .souvenir {
   min-height: 100dvh;
   min-height: 100svh;
-  overscroll-behavior: none;
-  touch-action: manipulation;
 }
 
 .home-dary-kiosk {
   min-height: 100dvh;
   min-height: 100svh;
-  overscroll-behavior: none;
-  touch-action: manipulation;
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 
@@ -3732,6 +3881,18 @@ body:has(.souvenir) {
 .souvenir-mail {
   display: grid;
   gap: 0.4rem;
+}
+
+.souvenir > header {
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.souvenir > header h1 {
+  font-size: clamp(1.35rem, 6vw, 1.85rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .souvenir-qr {
@@ -4275,11 +4436,9 @@ body:has(.souvenir) {
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
   max-width: 42rem;
-  height: 100dvh;
-  height: 100svh;
+  min-height: 100dvh;
+  min-height: 100svh;
   margin-inline: auto;
-  overflow: hidden;
-  overscroll-behavior: none;
   background:
     radial-gradient(ellipse 70% 48% at 50% 0%, rgba(196, 92, 42, 0.18), transparent 58%),
     #0b0907;
@@ -4392,13 +4551,19 @@ body:has(.souvenir) {
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
   max-width: 42rem;
-  height: 100dvh;
-  height: 100svh;
+  min-height: 100dvh;
+  min-height: 100svh;
   margin-inline: auto;
   background:
     radial-gradient(ellipse 70% 40% at 50% 0%, rgba(196, 92, 42, 0.14), transparent 60%),
     #0b0907;
-  overflow: hidden;
+}
+
+@media (min-width: 700px) {
+  .kiosk-desk {
+    height: 100dvh;
+    height: 100svh;
+  }
 }
 
 .kiosk-desk-head {
@@ -4411,7 +4576,6 @@ body:has(.souvenir) {
 
 .kiosk-desk-scroll {
   overflow: auto;
-  overscroll-behavior: contain;
   padding: 0.2rem max(1.25rem, env(safe-area-inset-right)) 1rem max(1.25rem, env(safe-area-inset-left));
   -webkit-overflow-scrolling: touch;
 }
@@ -4467,18 +4631,22 @@ body:has(.souvenir) {
 
 .review-stage {
   display: grid;
-  height: 100dvh;
-  height: 100svh;
   min-height: 100dvh;
   min-height: 100svh;
-  max-height: 100dvh;
-  max-height: 100svh;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
-  overscroll-behavior: none;
+  grid-template-rows: minmax(12rem, 1fr) auto;
   background:
     radial-gradient(ellipse 72% 48% at 50% 42%, rgba(196, 92, 42, 0.14), transparent 64%),
     #0b0907;
+}
+
+@media (min-width: 700px) {
+  .review-stage {
+    height: 100dvh;
+    height: 100svh;
+    max-height: 100dvh;
+    max-height: 100svh;
+    overflow: hidden;
+  }
 }
 
 .review-well {
@@ -5028,14 +5196,18 @@ body:has(.souvenir) {
   flex: 1;
   min-height: 100dvh;
   min-height: 100svh;
-  height: 100dvh;
-  height: 100svh;
-  max-height: 100dvh;
-  max-height: 100svh;
   background:
     radial-gradient(ellipse 58% 46% at 50% 38%, #1a1714 0%, #0a090c 72%, #050508 100%);
   overflow: hidden;
-  overscroll-behavior: none;
+}
+
+@media (min-width: 700px) {
+  .camera-stage {
+    height: 100dvh;
+    height: 100svh;
+    max-height: 100dvh;
+    max-height: 100svh;
+  }
 }
 
 .camera-well {
@@ -6811,18 +6983,95 @@ body:has(.panel-shell) .app-backdrop {
 }
 
 @media (max-width: 820px) {
+  .panel-chrome {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
   .panel-chrome-inner {
     flex-wrap: wrap;
-    padding: 0.7rem 1rem;
+    gap: 0.55rem 0.75rem;
+    padding: 0.55rem 0.85rem;
   }
 
   .panel-chrome-nav {
     order: 3;
     flex: 1 1 100%;
-    padding-top: 0.15rem;
+    padding-top: 0.1rem;
   }
 
-  .panel-nav-title {
+  .panel-nav-title,
+  .panel-chrome-link {
     display: none;
+  }
+
+  .panel-brand.brand-mark-stack {
+    min-width: 0;
+  }
+
+  .studio-nav {
+    flex-wrap: wrap;
+    gap: 0.55rem 0.75rem;
+    padding: 0.55rem 0.85rem;
+    padding-top: max(0.55rem, env(safe-area-inset-top, 0px));
+  }
+
+  .studio-nav nav {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 0.55rem 0.85rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .studio-nav nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .auth-shell {
+    padding:
+      max(1.15rem, env(safe-area-inset-top, 0px))
+      1rem
+      max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-card {
+    padding: 1.35rem 1.15rem 1.25rem;
+  }
+}
+
+@media (max-width: 699px) {
+  .kiosk-desk-head h1,
+  .kiosk-panel h1 {
+    font-size: clamp(1.65rem, 7vw, 2.2rem) !important;
+  }
+
+  .review-ask {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+  }
+
+  .review-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .attract-title {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+  }
+
+  .attract-copy {
+    padding: 1.1rem 1.05rem max(1.35rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .souvenir-print {
+    padding: 0.75rem 0.75rem 0.85rem;
+  }
+
+  .souvenir-print-stepper {
+    grid-template-columns: 2.85rem 1fr 2.85rem;
+  }
+
+  .souvenir-actions .btn,
+  .souvenir-actions .camera-ready {
+    min-height: 3.35rem;
   }
 }

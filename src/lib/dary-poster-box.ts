@@ -30,6 +30,13 @@ export const DARY_LOGO_BOX = {
   width: 0.24,
 } as const;
 
+/**
+ * Festival crest is not licensed yet — keep a clear guest-facing draft mark
+ * on every frame surface that shows it.
+ */
+export const DARY_LOGO_DRAFT_LABEL = "EXEMPLE";
+export const DARY_LOGO_DRAFT_CAPTION = "Logo à titre d'exemple";
+
 export const DARY_FACE_POSITION = "center 22%";
 
 /** QR lives in the yellow footer, outside the photo. */

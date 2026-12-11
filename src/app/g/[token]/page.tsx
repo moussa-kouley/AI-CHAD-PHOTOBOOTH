@@ -57,7 +57,8 @@ export default function GalleryPage() {
     void keepScreenAwake().then((stop) => {
       release = stop;
     });
-    void goBright();
+    // Live wall only — explicit staff/display mode (?live=1), not guest browsing.
+    void goBright({ force: true });
     return () => release?.();
   }, [live]);
 

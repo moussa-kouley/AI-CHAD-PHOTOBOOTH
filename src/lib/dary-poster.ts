@@ -4,7 +4,14 @@ import path from "path";
 import sharp from "sharp";
 import QRCode from "qrcode";
 import { DARY_DATES_SHORT, DARY_EDITION } from "./dary-agenda";
-import { DARY_COLORS, DARY_LOGO_BOX, DARY_PHOTO_HOLE, DARY_QR_BOX } from "./dary-poster-box";
+import {
+  DARY_COLORS,
+  DARY_LOGO_BOX,
+  DARY_LOGO_DRAFT_CAPTION,
+  DARY_LOGO_DRAFT_LABEL,
+  DARY_PHOTO_HOLE,
+  DARY_QR_BOX,
+} from "./dary-poster-box";
 import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
 
 const BRAND_FILE = path.join(process.cwd(), "public/brand/dary-festival.jpg");
@@ -120,12 +127,38 @@ async function brandMark(size: number) {
     .png()
     .toBuffer();
 
-  return sharp(await readFile(BRAND_FILE))
+  const crest = await sharp(await readFile(BRAND_FILE))
     .resize(size, size, { fit: "cover", kernel: sharp.kernel.lanczos3 })
     .ensureAlpha()
     .composite([{ input: disk, blend: "dest-in" }])
+    .modulate({ saturation: 0.82, brightness: 1.02 })
     .png()
     .toBuffer();
+
+  const ribbonH = Math.max(18, Math.round(size * 0.2));
+  const fontSize = Math.max(11, Math.round(size * 0.11));
+  const draft = await sharp(
+    Buffer.from(`
+      <svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-12 ${size / 2} ${size / 2})">
+          <rect x="${Math.round(size * 0.06)}" y="${Math.round(size * 0.52)}" width="${Math.round(size * 0.88)}" height="${ribbonH}" rx="4" fill="${DARY_COLORS.navy}" opacity="0.94"/>
+          <text x="50%" y="${Math.round(size * 0.52 + ribbonH * 0.68)}" text-anchor="middle" fill="${DARY_COLORS.ivory}" font-size="${fontSize}" font-weight="700" letter-spacing="2.5" font-family="Helvetica, Arial, sans-serif">${escapeXml(DARY_LOGO_DRAFT_LABEL)}</text>
+        </g>
+      </svg>`),
+  )
+    .png()
+    .toBuffer();
+
+  return sharp(crest).composite([{ input: draft }]).png().toBuffer();
+}
+
+function logoDraftCaptionSvg(W: number, H: number, logo: { left: number; top: number; width: number }) {
+  const fontSize = Math.max(11, Math.round(logo.width * 0.11));
+  const y = logo.top + logo.width + Math.round(fontSize * 1.15);
+  return Buffer.from(`
+    <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <text x="${logo.left + logo.width / 2}" y="${y}" text-anchor="middle" fill="${DARY_COLORS.navyDeep}" font-size="${fontSize}" font-weight="700" letter-spacing="0.6" font-family="Helvetica, Arial, sans-serif">${escapeXml(DARY_LOGO_DRAFT_CAPTION)}</text>
+    </svg>`);
 }
 
 export async function composeDaryPoster(
@@ -139,16 +172,18 @@ export async function composeDaryPoster(
   const hole = holePx(W, H);
   const logo = logoPx(W, H);
 
-  const [plate, guest, brand] = await Promise.all([
+  const [plate, guest, brand, draftCaption] = await Promise.all([
     sharp(plateSvg(W, H, region)).png().toBuffer(),
     framedGuest(photo, hole.width, hole.height),
     brandMark(logo.width),
+    sharp(logoDraftCaptionSvg(W, H, logo)).png().toBuffer(),
   ]);
 
   const layers: sharp.OverlayOptions[] = [
     { input: plate, left: 0, top: 0 },
     { input: guest, left: hole.left, top: hole.top },
     { input: brand, left: logo.left, top: logo.top },
+    { input: draftCaption, left: 0, top: 0 },
   ];
 
   if (shareUrl) {

@@ -64,10 +64,36 @@ const disk = await sharp(
 )
   .png()
   .toBuffer();
-const brand = await sharp(brandFile)
+const crest = await sharp(brandFile)
   .resize(logoW, logoW, { fit: "cover" })
   .ensureAlpha()
   .composite([{ input: disk, blend: "dest-in" }])
+  .modulate({ saturation: 0.82, brightness: 1.02 })
+  .png()
+  .toBuffer();
+
+const ribbonH = Math.max(18, Math.round(logoW * 0.2));
+const draftFont = Math.max(11, Math.round(logoW * 0.11));
+const draftRibbon = await sharp(
+  Buffer.from(`
+    <svg width="${logoW}" height="${logoW}" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-12 ${logoW / 2} ${logoW / 2})">
+        <rect x="${Math.round(logoW * 0.06)}" y="${Math.round(logoW * 0.52)}" width="${Math.round(logoW * 0.88)}" height="${ribbonH}" rx="4" fill="${NAVY}" opacity="0.94"/>
+        <text x="50%" y="${Math.round(logoW * 0.52 + ribbonH * 0.68)}" text-anchor="middle" fill="${IVORY}" font-size="${draftFont}" font-weight="700" letter-spacing="2.5" font-family="Helvetica, Arial, sans-serif">EXEMPLE</text>
+      </g>
+    </svg>`),
+)
+  .png()
+  .toBuffer();
+const brand = await sharp(crest).composite([{ input: draftRibbon }]).png().toBuffer();
+
+const captionFont = Math.max(11, Math.round(logoW * 0.11));
+const draftCaption = await sharp(
+  Buffer.from(`
+    <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <text x="${logoLeft + logoW / 2}" y="${logoTop + logoW + Math.round(captionFont * 1.15)}" text-anchor="middle" fill="#122868" font-size="${captionFont}" font-weight="700" letter-spacing="0.6" font-family="Helvetica, Arial, sans-serif">Logo à titre d'exemple</text>
+    </svg>`),
+)
   .png()
   .toBuffer();
 
@@ -83,6 +109,7 @@ const out = await sharp({ create: { width: W, height: H, channels: 3, background
     { input: await sharp(plate).png().toBuffer(), left: 0, top: 0 },
     { input: guest, left, top },
     { input: brand, left: logoLeft, top: logoTop },
+    { input: draftCaption, left: 0, top: 0 },
     { input: qr, left: qrLeft, top: qrTop },
   ])
   .jpeg({ quality: 96 })

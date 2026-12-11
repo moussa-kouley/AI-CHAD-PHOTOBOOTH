@@ -10,7 +10,7 @@ import { ThemePicker } from "@/components/theme-picker";
 import { DevelopingStage } from "@/components/developing-stage";
 import { Pair, KioskSteps, PathWhisper, copy, guestSubtitle } from "@/lib/kiosk-copy";
 import { BRAND } from "@/lib/brand";
-import { keepScreenAwake, pulse, goBright, leaveBright } from "@/lib/feel";
+import { pulse } from "@/lib/feel";
 import { snapPortrait } from "@/lib/snap";
 import { useBoothLens } from "@/lib/use-booth-lens";
 import {
@@ -188,14 +188,6 @@ function KioskDesk() {
   }, [token, askLens]);
 
   useEffect(() => {
-    let release: (() => void) | undefined;
-    void keepScreenAwake().then((stop) => {
-      release = stop;
-    });
-    return () => release?.();
-  }, []);
-
-  useEffect(() => {
     if (lens.live) setAskLens(false);
   }, [lens.live]);
 
@@ -256,7 +248,6 @@ function KioskDesk() {
       if (state !== "granted" || !canUseCamera()) return;
       // Soft reopen after a prior grant (e.g. back from review) — no prompt expected.
       try {
-        await leaveBright();
         const stream = await openUserMedia(facing);
         if (gone) {
           stream.getTracks().forEach((track) => track.stop());
@@ -271,7 +262,6 @@ function KioskDesk() {
         setCamFail(null);
         setCamDenied(false);
         setCamArmed(true);
-        void goBright();
       } catch {
         // Stay on the allow gate; guest can tap.
       }
@@ -523,7 +513,7 @@ function KioskDesk() {
     return copy.camGateTitle;
   }
 
-  /** getUserMedia must run from this tap; leave fullscreen first so iOS can show the prompt. */
+  /** getUserMedia must run from this tap so the browser shows the permission prompt. */
   async function allowCameraFromGesture() {
     poke();
     pulse("tap");
@@ -533,11 +523,6 @@ function KioskDesk() {
     setCamFail(null);
     setCamDenied(false);
     try {
-      // Exit immersive mode first; iOS often suppresses the camera prompt while fullscreen.
-      if (document.fullscreenElement) {
-        await leaveBright();
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      }
       if (!canUseCamera()) {
         throw Object.assign(new Error("camera-unavailable"), { name: "NotFoundError" });
       }
@@ -551,7 +536,6 @@ function KioskDesk() {
       setCamFail(null);
       setCamDenied(false);
       setCamArmed(true);
-      void goBright();
     } catch (err) {
       const fail = classifyCameraError(err);
       setCamFail(fail);

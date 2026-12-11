@@ -106,8 +106,8 @@ export const copy = {
   camAllowBtn: { en: "Allow the camera", fr: "Autoriser la caméra" },
   camGateTitle: { en: "One tap for the camera", fr: "Une touche pour la caméra" },
   camGateHint: {
-    en: "Safari asks for permission on this tap — before fullscreen.",
-    fr: "Safari demande l’autorisation sur ce geste — avant le plein écran.",
+    en: "Safari asks for permission on this tap.",
+    fr: "Safari demande l’autorisation sur ce geste.",
   },
   camOpening: { en: "Waiting for permission…", fr: "En attente de l’autorisation…" },
   camDeniedTitle: { en: "Camera blocked", fr: "Caméra bloquée" },
