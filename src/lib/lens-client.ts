@@ -16,15 +16,37 @@ export async function postLens(token: string, packet: LensPacket) {
 }
 
 export function openLensEvents(token: string, role: LensRole, onPacket: (packet: LensPacket) => void) {
-  const source = new EventSource(`/api/kiosk/${token}/lens?role=${role}`);
-  source.onmessage = (event) => {
-    try {
-      onPacket(JSON.parse(event.data) as LensPacket);
-    } catch {
-      // ignore keepalives
-    }
+  let closed = false;
+  let source: EventSource | null = null;
+  let retry: ReturnType<typeof setTimeout> | null = null;
+
+  const connect = () => {
+    if (closed) return;
+    source = new EventSource(`/api/kiosk/${token}/lens?role=${role}`);
+    source.onmessage = (event) => {
+      try {
+        onPacket(JSON.parse(event.data) as LensPacket);
+      } catch {
+        // ignore keepalives / reconnect comments
+      }
+    };
+    source.onerror = () => {
+      source?.close();
+      source = null;
+      if (closed) return;
+      if (retry) clearTimeout(retry);
+      // Soft-close + multi-instance drops are normal on Vercel — reconnect.
+      retry = setTimeout(connect, 900);
+    };
   };
-  return () => source.close();
+
+  connect();
+  return () => {
+    closed = true;
+    if (retry) clearTimeout(retry);
+    source?.close();
+    source = null;
+  };
 }
 
 export async function postLensShot(token: string, blob: Blob) {

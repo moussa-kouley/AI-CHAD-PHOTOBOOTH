@@ -1,5 +1,3 @@
-import { mkdir, readdir, readFile, rename, writeFile } from "fs/promises";
-import path from "path";
 import { nanoid } from "nanoid";
 import { generateAiPhoto, downloadProviderFile } from "./alibaba";
 import { composeBrandedStill, parseBrand } from "./branding";
@@ -20,7 +18,6 @@ import {
 } from "./dary-agenda";
 import { logger } from "./logger";
 import { resolveLooksLocal } from "./looks";
-import { mediaBucket, supabaseAdmin } from "./supabase-admin";
 import { readStored, saveBuffer, saveUpload } from "./storage";
 import { moodOnlyStyleDataUrl, toPortraitStill, wanWorkingCopy } from "./scene-ref";
 import { serializeSession } from "./session-dto";
@@ -28,6 +25,17 @@ import { apiCopy } from "./studio-copy";
 import { isPrismaConnectable } from "./db-ready";
 import { creditCost, refundCredits, spendCredits } from "./credits";
 import { ensureEventBooth } from "./event-booth";
+import {
+  listLocalSessionNames,
+  persistEventSession,
+  readEventSession,
+  readEventSessionByOfflineId,
+  type EventGeneration,
+  type EventSessionRecord,
+} from "./event-session-store";
+
+export type { EventGeneration, EventSessionRecord };
+export { readEventSession, readEventSessionByOfflineId };
 
 const EVENT_BRAND = parseBrand(
   JSON.stringify({
@@ -38,97 +46,6 @@ const EVENT_BRAND = parseBrand(
     showTitle: true,
   }),
 );
-
-const root = path.join(process.cwd(), "storage", "sessions");
-
-export type EventGeneration = {
-  id: string;
-  kind: "photo";
-  status: string;
-  promptTitle: string;
-  promptBody: string;
-  inputPath: string | null;
-  outputPath: string | null;
-  brandedPath: string | null;
-  error: string | null;
-};
-
-export type EventSessionRecord = {
-  id: string;
-  shareToken: string;
-  status: string;
-  email: string | null;
-  sourcePath: string | null;
-  offlineId: string | null;
-  booth: { publicToken: string };
-  generations: EventGeneration[];
-  /** AirPrint jobs requested for this souvenir (server quota). */
-  printsRequested?: number;
-};
-
-function sessionFile(token: string) {
-  return path.join(root, `${token}.json`);
-}
-
-function offlineFile(offlineId: string) {
-  return path.join(root, "offline", `${offlineId}.json`);
-}
-
-async function writeJson(file: string, data: unknown) {
-  await mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${nanoid(6)}.tmp`;
-  await writeFile(tmp, JSON.stringify(data));
-  await rename(tmp, file);
-}
-
-async function readCloudSession(token: string): Promise<EventSessionRecord | null> {
-  try {
-    const supabase = supabaseAdmin();
-    if (!supabase) return null;
-    const { data, error } = await supabase.storage.from(mediaBucket()).download(`sessions/${token}.json`);
-    if (error || !data) return null;
-    return JSON.parse(await data.text()) as EventSessionRecord;
-  } catch {
-    return null;
-  }
-}
-
-function putCloudSession(record: EventSessionRecord) {
-  const supabase = supabaseAdmin();
-  if (!supabase) return;
-  const body = Buffer.from(JSON.stringify(record));
-  void supabase.storage.from(mediaBucket()).upload(`sessions/${record.shareToken}.json`, body, {
-    contentType: "application/json",
-    upsert: true,
-  });
-}
-
-export async function readEventSession(token: string): Promise<EventSessionRecord | null> {
-  try {
-    const raw = await readFile(sessionFile(token), "utf8");
-    return JSON.parse(raw) as EventSessionRecord;
-  } catch {
-    return readCloudSession(token);
-  }
-}
-
-export async function readEventSessionByOfflineId(offlineId: string): Promise<EventSessionRecord | null> {
-  try {
-    const pointer = JSON.parse(await readFile(offlineFile(offlineId), "utf8")) as { shareToken?: string };
-    if (!pointer.shareToken) return null;
-    return readEventSession(pointer.shareToken);
-  } catch {
-    return null;
-  }
-}
-
-async function persist(record: EventSessionRecord) {
-  await writeJson(sessionFile(record.shareToken), record);
-  putCloudSession(record);
-  if (record.offlineId) {
-    await writeJson(offlineFile(record.offlineId), { shareToken: record.shareToken });
-  }
-}
 
 async function transformLook(
   look: { title: string; body: string },
@@ -234,7 +151,7 @@ export async function createEventGuestSession(input: {
     booth: { publicToken: input.boothToken || EVENT_PUBLIC_TOKEN },
     generations,
   };
-  await persist(record);
+  await persistEventSession(record);
   logger.info(
     { shareToken, audience, groupKind, looks: looks.map((look) => look.title) },
     "Event guest transform started",
@@ -274,13 +191,13 @@ export async function createEventGuestSession(input: {
       generation.brandedPath = done.brandedPath;
       generation.error = null;
       record.status = "photo_ready";
-      await persist(record);
+      await persistEventSession(record);
     } catch (error) {
       const message = error instanceof Error ? error.message : apiCopy.jobFailed;
       logger.error({ shareToken, look: look.title, message }, "Event guest transform failed");
       generation.status = "failed";
       generation.error = message;
-      await persist(record);
+      await persistEventSession(record);
       if (workspaceId && isPrismaConnectable()) {
         try {
           await refundCredits(workspaceId, creditCost("photo"), "event_guest_refund", generation.id);
@@ -293,22 +210,17 @@ export async function createEventGuestSession(input: {
 
   if (record.generations.every((item) => item.status === "failed")) {
     record.status = "failed";
-    await persist(record);
+    await persistEventSession(record);
     throw new AppError(502, record.generations[0]?.error || apiCopy.jobFailed, "TRANSFORM_FAILED");
   }
 
   record.status = "complete";
-  await persist(record);
+  await persistEventSession(record);
   return serializeSession(record);
 }
 
 export async function listLocalGallery(boothToken?: string) {
-  let names: string[] = [];
-  try {
-    names = await readdir(root);
-  } catch {
-    return [];
-  }
+  const names = await listLocalSessionNames();
   const photos: Array<{ id: string; image: string; title: string; sharePath: string; createdAt: number }> = [];
   for (const name of names) {
     if (!name.endsWith(".json")) continue;

@@ -4,8 +4,8 @@
   "start_url": "/kiosk/dary2026",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#0b0907",
+  "theme_color": "#0b0907",
   "icons": [
     {
       "src": "/brand/abbaly-mark.png",

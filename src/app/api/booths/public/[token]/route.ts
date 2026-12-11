@@ -20,9 +20,23 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
     }
 
     try {
+      // Explicit select avoids 500s if optional columns (printSettings, etc.) lag migrations.
       const booth = await prisma.photobooth.findUnique({
         where: { publicToken: token },
-        include: { workspace: { select: { id: true, isActive: true, name: true } } },
+        select: {
+          id: true,
+          workspaceId: true,
+          name: true,
+          publicToken: true,
+          isActive: true,
+          videoEnabled: true,
+          captureMode: true,
+          promptMode: true,
+          deliveryMode: true,
+          brand: true,
+          selectedPrompts: true,
+          workspace: { select: { id: true, isActive: true, name: true } },
+        },
       });
       if (!booth || !booth.isActive || !booth.workspace.isActive) {
         // Fall back to event payload for unknown tokens during festival ops

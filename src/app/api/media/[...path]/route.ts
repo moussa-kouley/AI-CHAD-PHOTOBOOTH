@@ -2,6 +2,8 @@ import path from "path";
 import { readStored } from "@/lib/storage";
 import { souvenirFilename } from "@/lib/social";
 
+export const runtime = "nodejs";
+
 const types: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",

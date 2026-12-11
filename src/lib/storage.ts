@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { mkdir, writeFile, readFile } from "fs/promises";
+import { tmpdir } from "os";
 import path from "path";
 import { AppError } from "./errors";
 import { apiCopy } from "./studio-copy";
@@ -7,10 +8,25 @@ import { logger } from "./logger";
 import { preserveGuestUpload } from "./guest-still";
 import { ensureMediaBucket, mediaBucket, supabaseAdmin } from "./supabase-admin";
 
-const root = path.join(process.cwd(), "storage");
 const MAX_UPLOAD_BYTES = 24 * 1024 * 1024;
 
 const allowed = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+
+/** True when the filesystem is ephemeral (Vercel/Lambda). Local /tmp is staging only. */
+export function ephemeralFs() {
+  return Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+/** Writable root: /tmp on Vercel/Lambda (cwd is read-only), else ./storage. */
+export function storageRoot() {
+  if (ephemeralFs()) {
+    return path.join(tmpdir(), "ai-photobooth-storage");
+  }
+  return path.join(process.cwd(), "storage");
+}
+
+/** Alias — prefer this name in new call sites. */
+export const getStorageRoot = storageRoot;
 
 function mimeForExt(ext: string) {
   if (ext === "png") return "image/png";
@@ -29,12 +45,12 @@ async function putCloud(relative: string, buffer: Buffer, mime: string) {
       upsert: true,
     });
     if (error) {
-      logger.warn({ relative, message: error.message }, "Cloud upload skipped, using local storage");
+      logger.warn({ relative, message: error.message }, "Cloud upload failed");
       return false;
     }
     return true;
   } catch (error) {
-    logger.warn({ relative, error }, "Cloud upload skipped, using local storage");
+    logger.warn({ relative, error }, "Cloud upload failed");
     return false;
   }
 }
@@ -47,12 +63,32 @@ async function getCloud(relative: string) {
   return Buffer.from(await data.arrayBuffer());
 }
 
-async function persistFile(relative: string, buffer: Buffer, mime: string) {
+async function writeLocal(relative: string, buffer: Buffer) {
   const full = resolveStored(relative);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buffer);
-  void putCloud(relative, buffer, mime);
-  return full;
+  try {
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, buffer);
+    return true;
+  } catch (error) {
+    logger.warn({ relative, error }, "Local storage write failed");
+    return false;
+  }
+}
+
+async function persistFile(relative: string, buffer: Buffer, mime: string) {
+  const localOk = await writeLocal(relative, buffer);
+  const cloudOk = await putCloud(relative, buffer, mime);
+  // On Vercel, /tmp dies with the instance — cloud is the source of truth.
+  if (ephemeralFs()) {
+    if (!cloudOk) {
+      throw new AppError(503, apiCopy.storageUnavailable, "STORAGE_UNAVAILABLE");
+    }
+    return resolveStored(relative);
+  }
+  if (!localOk && !cloudOk) {
+    throw new AppError(503, apiCopy.storageUnavailable, "STORAGE_UNAVAILABLE");
+  }
+  return resolveStored(relative);
 }
 
 export async function saveUpload(file: File, folder: "uploads" | "outputs") {
@@ -81,6 +117,7 @@ export async function saveBuffer(buffer: Buffer, folder: "uploads" | "outputs", 
 }
 
 export function resolveStored(relative: string) {
+  const root = storageRoot();
   const normalized = path.normalize(relative).replace(/^(\.\.(\/|\\|$))+/, "");
   const full = path.join(root, normalized);
   if (!full.startsWith(root)) throw new AppError(400, apiCopy.badPath, "BAD_PATH");
@@ -88,6 +125,11 @@ export function resolveStored(relative: string) {
 }
 
 export async function readStored(relative: string) {
+  // Prefer cloud on ephemeral FS so a warm /tmp miss still serves share/media pages.
+  if (ephemeralFs()) {
+    const cloud = await getCloud(relative);
+    if (cloud) return cloud;
+  }
   try {
     return await readFile(resolveStored(relative));
   } catch {

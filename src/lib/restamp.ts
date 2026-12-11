@@ -1,36 +1,15 @@
 import "server-only";
-import { readdir } from "fs/promises";
-import path from "path";
 import { composeBrandedStill, parseBrand } from "./branding";
 import { env } from "./env";
 import { stampBoothPrints } from "./jobs";
 import { getBoothPrintProfile } from "./print-settings";
 import { readStored, saveBuffer } from "./storage";
 import { logger } from "./logger";
-import type { EventSessionRecord } from "./event-guest";
-import { readEventSession } from "./event-guest-print";
-import { mkdir, rename, writeFile } from "fs/promises";
-import { nanoid } from "nanoid";
-import { mediaBucket, supabaseAdmin } from "./supabase-admin";
-
-const root = path.join(process.cwd(), "storage", "sessions");
-
-async function writeJson(file: string, data: unknown) {
-  await mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${nanoid(6)}.tmp`;
-  await writeFile(tmp, JSON.stringify(data));
-  await rename(tmp, file);
-}
-
-function putCloudSession(record: EventSessionRecord) {
-  const supabase = supabaseAdmin();
-  if (!supabase) return;
-  const body = Buffer.from(JSON.stringify(record));
-  void supabase.storage.from(mediaBucket()).upload(`sessions/${record.shareToken}.json`, body, {
-    contentType: "application/json",
-    upsert: true,
-  });
-}
+import {
+  listLocalSessionNames,
+  persistEventSession,
+  readEventSession,
+} from "./event-session-store";
 
 /**
  * Re-compose branded stills for a booth at the current print profile size.
@@ -52,12 +31,7 @@ export async function restampBoothSouvenirs(
     logger.warn({ err: error, boothId: booth.id }, "Prisma restamp skipped");
   }
 
-  let names: string[] = [];
-  try {
-    names = await readdir(root);
-  } catch {
-    names = [];
-  }
+  const names = await listLocalSessionNames();
 
   for (const name of names) {
     if (eventCount >= limit) break;
@@ -83,8 +57,7 @@ export async function restampBoothSouvenirs(
     }
 
     if (changed) {
-      await writeJson(path.join(root, name), record);
-      putCloudSession(record);
+      await persistEventSession(record);
       eventCount += 1;
     }
   }

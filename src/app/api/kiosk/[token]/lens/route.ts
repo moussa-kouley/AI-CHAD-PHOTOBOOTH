@@ -4,6 +4,10 @@ import { apiCopy } from "@/lib/studio-copy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+/** Close SSE cleanly before the platform kills the function (avoids 300s timeout noise). */
+export const maxDuration = 300;
+
+const SSE_SOFT_CLOSE_MS = 270_000;
 
 export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
@@ -14,7 +18,26 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       start(controller) {
+        let closed = false;
+        let ping: ReturnType<typeof setInterval> | undefined;
+        let softClose: ReturnType<typeof setTimeout> | undefined;
+        let stop: () => void = () => {};
+
+        const close = () => {
+          if (closed) return;
+          closed = true;
+          if (ping) clearInterval(ping);
+          if (softClose) clearTimeout(softClose);
+          stop();
+          try {
+            controller.close();
+          } catch {
+            // already closed
+          }
+        };
+
         const send = (packet: LensPacket) => {
+          if (closed) return;
           try {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(packet)}\n\n`));
           } catch {
@@ -26,23 +49,26 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
         } catch {
           // closed immediately
         }
-        const stop = subscribe(token, role, send);
-        const ping = setInterval(() => {
+        stop = subscribe(token, role, send);
+        ping = setInterval(() => {
+          if (closed) return;
           try {
             controller.enqueue(encoder.encode(":ping\n\n"));
           } catch {
-            clearInterval(ping);
+            if (ping) clearInterval(ping);
           }
         }, 15000);
-        const close = () => {
-          clearInterval(ping);
-          stop();
-          try {
-            controller.close();
-          } catch {
-            // already closed
+        softClose = setTimeout(() => {
+          // Soft-close before Vercel hard-timeout so clients reconnect cleanly.
+          if (!closed) {
+            try {
+              controller.enqueue(encoder.encode(":reconnect\n\n"));
+            } catch {
+              /* ignore */
+            }
           }
-        };
+          close();
+        }, SSE_SOFT_CLOSE_MS);
         request.signal.addEventListener("abort", close);
       },
     });

@@ -30,6 +30,15 @@ export async function goBright() {
   }
 }
 
+/** Exit Fullscreen API before getUserMedia — iOS often hides or fails the camera prompt while immersive. */
+export async function leaveBright() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+  } catch {
+    // already left, or unsupported
+  }
+}
+
 export async function keepScreenAwake() {
   let lock: WakeLockSentinel | null = null;
   async function acquire() {

@@ -4,6 +4,7 @@ import { guestSessionSchema } from "@/lib/validators";
 import { apiCopy } from "@/lib/studio-copy";
 import { createEventGuestSession } from "@/lib/event-guest";
 
+export const runtime = "nodejs";
 export const maxDuration = 180;
 
 function parsePromptIds(form: FormData) {

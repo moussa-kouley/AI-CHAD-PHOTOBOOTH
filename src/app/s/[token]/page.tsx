@@ -335,7 +335,7 @@ export default function SharePage() {
             </figcaption>
           </figure>
           {session?.kioskPath ? (
-            <Link className="btn btn-gold w-full souvenir-next" href={session.kioskPath?.includes("dary2026") || session.kioskPath?.includes("fgi2026") ? "/dary" : session.kioskPath}>
+            <Link className="btn btn-gold booth-btn-primary w-full souvenir-next" href={session.kioskPath?.includes("dary2026") || session.kioskPath?.includes("fgi2026") ? "/dary" : session.kioskPath}>
               <Pair en={copy.next.en} fr={copy.next.fr} />
             </Link>
           ) : null}

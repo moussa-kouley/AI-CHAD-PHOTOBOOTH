@@ -210,7 +210,7 @@ async function runJob(jobId: string) {
       data: { status: "ready", outputPath, brandedPath: null, error: null },
     });
     await prisma.session.update({ where: { id: job.sessionId }, data: { status: "photo_ready" } });
-    void kickSessionVideo(job.sessionId);
+    await kickSessionVideo(job.sessionId);
     await stampOnePrint(job.sessionId, generation.id);
     return;
   }

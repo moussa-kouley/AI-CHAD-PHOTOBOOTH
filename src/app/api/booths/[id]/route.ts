@@ -70,7 +70,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.restampPrints || sizeChanged) {
       restamp = await restampBoothSouvenirs(updated, 24);
     } else if (body.brand) {
-      void stampBoothPrints(booth.id);
+      // Await on serverless — fire-and-forget is dropped when the response ends.
+      await stampBoothPrints(booth.id);
     }
     await writeAudit({
       actorId: session.userId,

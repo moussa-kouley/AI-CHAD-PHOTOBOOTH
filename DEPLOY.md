@@ -44,6 +44,8 @@ Project → **Settings** → **Environment Variables** → Production:
 
 Print size / AirPrint: defaults in `src/lib/print-profile.ts` (SELPHY CP1500 4×6). Per-booth overrides in Studio → booth → **Imprimante · SELPHY** (`photobooths.printSettings`). Souvenir quota via `sessions.printsRequested` + event session JSON. Migration: `20261211070000_print_settings.sql` (`npm run db:migrate` / `db:push`).
 
+**Vercel storage:** guest uploads / session JSON use `/tmp` locally inside the function and **must** land in Supabase Storage bucket `media` (service role). Do not expect `./storage` under `/var/task` — that path is not writable and caused `POST /api/sessions` 500s (`ENOENT mkdir .../storage/uploads`).
+
 Never commit `.env`. Do not paste secrets into chat.
 
 ---

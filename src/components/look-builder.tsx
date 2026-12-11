@@ -64,7 +64,7 @@ export function LookBuilder({ onBuilt }: Props) {
       <p className="eyebrow">{studio.look.eyebrow}</p>
       <h2>{studio.look.title}</h2>
       <p className="plate-lead">{studio.look.lead}</p>
-      <div className="look-stage">
+      <div className="look-builder-stage">
         <div className="look-preview theme-pic" data-motif={motif}>
           <span className="theme-wash" style={{ background: look.wash }} />
           <span className="theme-motif" aria-hidden />

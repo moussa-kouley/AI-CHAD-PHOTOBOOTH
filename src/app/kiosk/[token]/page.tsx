@@ -10,10 +10,16 @@ import { ThemePicker } from "@/components/theme-picker";
 import { DevelopingStage } from "@/components/developing-stage";
 import { Pair, KioskSteps, PathWhisper, copy, guestSubtitle } from "@/lib/kiosk-copy";
 import { BRAND } from "@/lib/brand";
-import { keepScreenAwake, pulse, goBright } from "@/lib/feel";
+import { keepScreenAwake, pulse, goBright, leaveBright } from "@/lib/feel";
 import { snapPortrait } from "@/lib/snap";
 import { useBoothLens } from "@/lib/use-booth-lens";
-import { canUseCamera, openUserMedia } from "@/lib/camera";
+import {
+  canUseCamera,
+  classifyCameraError,
+  openUserMedia,
+  queryCameraPermission,
+  type CamFail,
+} from "@/lib/camera";
 import { DaryFrame } from "@/components/dary-frame";
 import { attractCovers } from "@/lib/theme-look";
 import {
@@ -99,7 +105,9 @@ function KioskDesk() {
   const [askLens, setAskLens] = useState(false);
   const [camReady, setCamReady] = useState(false);
   const [camDenied, setCamDenied] = useState(false);
-  const [camTick, setCamTick] = useState(0);
+  const [camArmed, setCamArmed] = useState(false);
+  const [camFail, setCamFail] = useState<CamFail | null>(null);
+  const [camOpening, setCamOpening] = useState(false);
   const [still, setStill] = useState(0);
   const [operator, setOperator] = useState(false);
   const [fromLibrary, setFromLibrary] = useState(false);
@@ -219,49 +227,59 @@ function KioskDesk() {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       setCamReady(false);
+      setCamArmed(false);
+      setCamFail(null);
+      setCamDenied(false);
+      setCamOpening(false);
       return;
     }
     if (lens.live) {
       setCamDenied(false);
+      setCamFail(null);
+      setCamArmed(true);
       setCamReady(true);
       lens.attach();
-      return;
     }
-    if (!canUseCamera()) {
-      setCamDenied(true);
-      setCamReady(false);
-      return;
-    }
+  }, [step, lens.live, lens.attach]);
+
+  // Reflect Permissions API when available; iOS often returns unknown — gate still requires a tap.
+  useEffect(() => {
+    if (step !== "camera" || camArmed || lens.live) return;
     let gone = false;
-    setCamReady(false);
-    const wait = window.setTimeout(() => {
-      if (gone || videoRef.current?.srcObject) return;
-      setCamDenied(true);
-      setCamReady(false);
-    }, 5500);
-    void openUserMedia(facing)
-      .then((stream) => {
+    void queryCameraPermission().then(async (state) => {
+      if (gone) return;
+      if (state === "denied") {
+        setCamFail("denied");
+        setCamDenied(true);
+        return;
+      }
+      if (state !== "granted" || !canUseCamera()) return;
+      // Soft reopen after a prior grant (e.g. back from review) — no prompt expected.
+      try {
+        await leaveBright();
+        const stream = await openUserMedia(facing);
         if (gone) {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
+        streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = stream;
-        if (videoRef.current) videoRef.current.srcObject = stream;
-        setCamDenied(false);
-        setError("");
-      })
-      .catch(() => {
-        if (!gone) {
-          setCamDenied(true);
-          setCamReady(false);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play().catch(() => undefined);
         }
-      });
+        setCamFail(null);
+        setCamDenied(false);
+        setCamArmed(true);
+        void goBright();
+      } catch {
+        // Stay on the allow gate; guest can tap.
+      }
+    });
     return () => {
       gone = true;
-      window.clearTimeout(wait);
-      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
-  }, [step, facing, lens.live, lens.attach, camTick]);
+  }, [step, camArmed, lens.live, facing]);
 
   const make = copy.make(selected.length);
 
@@ -481,6 +499,88 @@ function KioskDesk() {
     setError("");
   }
 
+  function enterCamera() {
+    poke();
+    setError("");
+    setCamDenied(false);
+    setCamFail(null);
+    setCamArmed(false);
+    setFromLibrary(false);
+    setStep("camera");
+  }
+
+  function camFailCopy(fail: CamFail | null) {
+    if (fail === "denied") return copy.camDenied;
+    if (fail === "unavailable") return copy.camNoDevice;
+    if (fail === "busy") return copy.camBusy;
+    return copy.camNeed;
+  }
+
+  function camFailTitle(fail: CamFail | null) {
+    if (fail === "denied") return copy.camDeniedTitle;
+    if (fail === "unavailable") return copy.camNoDeviceTitle;
+    if (fail === "busy") return copy.camBusyTitle;
+    return copy.camGateTitle;
+  }
+
+  /** getUserMedia must run from this tap; leave fullscreen first so iOS can show the prompt. */
+  async function allowCameraFromGesture() {
+    poke();
+    pulse("tap");
+    if (camOpening) return;
+    setCamOpening(true);
+    setError("");
+    setCamFail(null);
+    setCamDenied(false);
+    try {
+      // Exit immersive mode first; iOS often suppresses the camera prompt while fullscreen.
+      if (document.fullscreenElement) {
+        await leaveBright();
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      }
+      if (!canUseCamera()) {
+        throw Object.assign(new Error("camera-unavailable"), { name: "NotFoundError" });
+      }
+      const stream = await openUserMedia(facing);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        void videoRef.current.play().catch(() => undefined);
+      }
+      setCamFail(null);
+      setCamDenied(false);
+      setCamArmed(true);
+      void goBright();
+    } catch (err) {
+      const fail = classifyCameraError(err);
+      setCamFail(fail);
+      setCamDenied(true);
+      setCamArmed(false);
+      setCamReady(false);
+    } finally {
+      setCamOpening(false);
+    }
+  }
+
+  async function flipLocalCamera() {
+    const next = facing === "user" ? "environment" : "user";
+    setFacing(next);
+    if (!camArmed || lens.live) return;
+    try {
+      const stream = await openUserMedia(next);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        void videoRef.current.play().catch(() => undefined);
+      }
+    } catch {
+      setError(copy.flipFail.fr);
+    }
+  }
+
+  const showCamGate = step === "camera" && !lens.live && !askLens && !camArmed;
   const title = booth?.eventName || booth?.name || BRAND.name;
   const filePick = (className: string, label: ReactNode, disabled = false) => (
     <label className={className} aria-disabled={disabled}>
@@ -539,49 +639,53 @@ function KioskDesk() {
           <div className="scene-veil" />
           {eventLook ? (
             <div className="look-stage">
-              <div className="look-stage-copy">
-                <div className="attract-brand">
-                  <img src={BRAND.crestDark} alt="" className="attract-crest" width={48} height={48} />
-                  <div className="attract-brand-copy">
-                    <strong>{BRAND.short}</strong>
-                    <span>{BRAND.product}</span>
+              <div className="look-stage-panel">
+                <div className="look-stage-intro">
+                  <div className="attract-brand">
+                    <img src={BRAND.crestDark} alt="" className="attract-crest" width={48} height={48} />
+                    <div className="attract-brand-copy">
+                      <strong>{BRAND.short}</strong>
+                      <span>{BRAND.product}</span>
+                    </div>
                   </div>
-                </div>
-                <p className="eyebrow">{copy.lookPreview.fr}</p>
-                {whoLabel ? (
-                  <p className="look-stage-audience">
-                    {whoLabel}
-                    {groupMeta ? ` · ${groupMeta.hint}` : ""}
-                  </p>
-                ) : null}
-                <p className="look-stage-topic">{eventLook.topic}</p>
-                <h1 className="hero-title attract-title">{eventLook.title}</h1>
-                <p className="attract-line">{eventLook.blurb}</p>
-                {eventLook.frameOnly ? (
-                  <p className="look-stage-audience">Photo originale · cadre DARY seulement</p>
-                ) : (
-                  <p className="pair-fr attract-line-en">
-                    Exemple de style seulement — vos visages restent ceux de la photo.
-                  </p>
-                )}
-                <div className="attract-cta">
-                  {allowCamera ? (
-                    <button className="btn btn-gold attract-door" type="button" disabled={loading} onClick={() => { void goBright(); setError(""); setCamDenied(false); setFromLibrary(false); setStep("camera"); }}>
-                      <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
-                    </button>
+                  <p className="look-stage-topic">{eventLook.topic}</p>
+                  <h1 className="hero-title attract-title">{eventLook.title}</h1>
+                  {whoLabel ? (
+                    <p className="look-stage-audience">
+                      {whoLabel}
+                      {groupMeta ? ` · ${groupMeta.hint}` : ""}
+                    </p>
                   ) : null}
-                  {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
                 </div>
-                <Link className="attract-change" href={changeLooksHref}>
-                  {copy.changeLook.fr}
-                </Link>
+                <DaryFrame
+                  photo={templateGuest(eventLook, audience, groupKind)}
+                  position={eventLook.portrait}
+                  title={eventLook.title}
+                  className="look-dary-poster"
+                />
+                <div className="look-stage-copy">
+                  <p className="look-stage-lead">{copy.lookPreview.fr}</p>
+                  <p className="attract-line">{eventLook.blurb}</p>
+                  {eventLook.frameOnly ? (
+                    <p className="look-stage-note">Photo originale · cadre DARY seulement</p>
+                  ) : (
+                    <p className="look-stage-note">
+                      Exemple de style seulement — vos visages restent ceux de la photo.
+                    </p>
+                  )}
+                  <div className="booth-actions attract-cta">
+                    {allowCamera ? (
+                      <button className="btn btn-gold attract-door booth-btn-primary" type="button" disabled={loading} onClick={enterCamera}>
+                        <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
+                      </button>
+                    ) : null}
+                    {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door booth-btn-secondary relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door booth-btn-primary relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
+                  </div>
+                  <Link className="attract-change booth-link-tertiary" href={changeLooksHref}>
+                    {copy.changeLook.fr}
+                  </Link>
+                </div>
               </div>
-              <DaryFrame
-                photo={templateGuest(eventLook, audience, groupKind)}
-                position={eventLook.portrait}
-                title={eventLook.title}
-                className="look-dary-poster"
-              />
             </div>
           ) : (
             <>
@@ -604,13 +708,13 @@ function KioskDesk() {
                   <PathWhisper className="path-whisper-desk" />
                   <p className="attract-line">{guestSubtitle(booth?.subtitle)}</p>
                   <p className="pair-fr attract-line-en">{copy.defaultSubtitle.en}</p>
-                  <div className="attract-cta">
+                  <div className="booth-actions attract-cta">
                     {allowCamera ? (
-                      <button className="btn btn-gold attract-door" type="button" disabled={loading} onClick={() => { void goBright(); setError(""); setCamDenied(false); setFromLibrary(false); setStep("camera"); }}>
+                      <button className="btn btn-gold attract-door booth-btn-primary" type="button" disabled={loading} onClick={enterCamera}>
                         <Pair en={copy.createMemories.en} fr={copy.createMemories.fr} />
                       </button>
                     ) : null}
-                    {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
+                    {allowUpload ? filePick(allowCamera ? "btn btn-ghost attract-door booth-btn-secondary relative cursor-pointer overflow-hidden" : "btn btn-gold attract-door booth-btn-primary relative cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, loading) : null}
                   </div>
                 </div>
               </div>
@@ -620,8 +724,8 @@ function KioskDesk() {
       ) : null}
 
       {step === "camera" ? (
-        <section className={camDenied && !lens.live && !askLens ? "cam-desk" : "camera-stage"}>
-          <div className="camera-well" hidden={camDenied && !lens.live && !askLens}>
+        <section className={showCamGate ? "cam-desk" : "camera-stage"}>
+          <div className="camera-well" hidden={showCamGate}>
             <video
               ref={videoRef}
               autoPlay
@@ -633,7 +737,7 @@ function KioskDesk() {
             <div className="camera-vignette" />
             {lensOpen && !counting ? <div className="face-guide" /> : null}
           </div>
-          {lensOpen && !(camDenied && !lens.live) ? (
+          {lensOpen && !showCamGate ? (
             <p className="cam-live"><i />{copy.live.fr}</p>
           ) : null}
           {count ? (
@@ -642,30 +746,47 @@ function KioskDesk() {
             </div>
           ) : null}
           {flash ? <div className="flash absolute inset-0 z-20 bg-white" /> : null}
-          {camDenied && !lens.live && !askLens ? (
+          {showCamGate ? (
             <>
               <header className="cam-desk-copy">
                 <KioskSteps at={1} />
-                <p className="eyebrow mt-6">{copy.library.fr}</p>
-                <h1 className="mt-4 text-5xl leading-[0.94]">{copy.upload.fr}</h1>
-                <p className="pair-fr mt-3">{copy.camNeed.en}</p>
-                <p className="mt-5 max-w-sm text-[1.05rem] leading-7 text-[#e8dfd0]">{copy.camNeed.fr}</p>
+                <p className="eyebrow mt-6">{copy.stepPhoto.fr}</p>
+                <h1 className="mt-4 text-5xl leading-[0.94]">
+                  {camFail ? camFailTitle(camFail).fr : copy.camGateTitle.fr}
+                </h1>
+                <p className="pair-fr mt-3">
+                  {camFail ? camFailTitle(camFail).en : copy.camGateTitle.en}
+                </p>
+                <p className="mt-5 max-w-sm text-[1.05rem] leading-7 text-[#e8dfd0]">
+                  {camOpening ? copy.camOpening.fr : camFail ? camFailCopy(camFail).fr : copy.camGateHint.fr}
+                </p>
+                <p className="pair-fr mt-2 max-w-sm">
+                  {camOpening ? copy.camOpening.en : camFail ? camFailCopy(camFail).en : copy.camGateHint.en}
+                </p>
               </header>
               <div />
-              <div className="cam-desk-dock">
-                {allowUpload ? filePick("btn btn-gold camera-ready relative w-full cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />) : null}
+              <div className="cam-desk-dock booth-actions-stack">
                 <button
-                  className="btn btn-ghost mt-3 w-full"
+                  className="btn btn-gold booth-btn-primary w-full"
                   type="button"
-                  onClick={() => {
-                    setError("");
-                    setCamDenied(false);
-                    setCamTick((value) => value + 1);
-                  }}
+                  disabled={camOpening}
+                  onClick={() => void allowCameraFromGesture()}
                 >
-                  <Pair en={copy.retryCam.en} fr={copy.retryCam.fr} />
+                  <Pair
+                    en={camFail ? copy.retryCam.en : copy.camAllowBtn.en}
+                    fr={camFail ? copy.retryCam.fr : copy.camAllowBtn.fr}
+                  />
                 </button>
-                <button className="btn btn-quiet mt-3 w-full" type="button" onClick={() => { resetShot(); setStep("attract"); }}>
+                {allowUpload ? filePick("btn btn-ghost booth-btn-secondary relative w-full cursor-pointer overflow-hidden", <Pair en={copy.library.en} fr={copy.library.fr} />, camOpening) : null}
+                <button
+                  className="btn btn-ghost w-full"
+                  type="button"
+                  disabled={camOpening}
+                  onClick={() => setAskLens(true)}
+                >
+                  <Pair en={copy.lensLive.en} fr={copy.lensLive.fr} />
+                </button>
+                <button className="btn btn-quiet booth-link-tertiary w-full" type="button" onClick={() => { resetShot(); setStep("attract"); }}>
                   <Pair en={copy.back.en} fr={copy.back.fr} />
                 </button>
               </div>
@@ -682,7 +803,7 @@ function KioskDesk() {
               </button>
             </div>
           ) : null}
-          {!(camDenied && !lens.live && !askLens) && !askLens ? (
+          {!showCamGate && !askLens ? (
           <div className="camera-dock">
             {!online ? <p className="mb-3 text-center text-sm text-[#edd9a8]">{copy.offline.fr}</p> : null}
             <p className="camera-cue">{lensOpen ? (counting ? copy.holdStill.fr : copy.pose.fr) : copy.camWait.fr}</p>
@@ -696,7 +817,7 @@ function KioskDesk() {
             <div className="camera-tools">
               <button type="button" onClick={() => {
                 if (lens.live) lens.sendFlip();
-                else setFacing((value) => value === "user" ? "environment" : "user");
+                else void flipLocalCamera();
               }}>
                 {copy.flip.fr}
               </button>
@@ -718,11 +839,11 @@ function KioskDesk() {
             <KioskSteps at={1} />
             <h2 className="review-ask">{copy.thisPhoto.fr}</h2>
             <p className="pair-fr">{copy.thisPhoto.en}</p>
-            <div className="review-actions">
-              <button className="btn btn-gold camera-ready" type="button" onClick={() => acceptPhoto()}>
+            <div className="booth-actions review-actions">
+              <button className="btn btn-gold camera-ready booth-btn-primary" type="button" onClick={() => acceptPhoto()}>
                 <Pair en={copy.useThis.en} fr={copy.useThis.fr} />
               </button>
-              <button className="btn btn-ghost camera-ready" type="button" onClick={() => { resetShot(); setStep("camera"); }}>
+              <button className="btn btn-ghost camera-ready booth-btn-secondary" type="button" onClick={() => { resetShot(); setStep("camera"); }}>
                 <Pair en={copy.again.en} fr={copy.again.fr} />
               </button>
             </div>
@@ -743,21 +864,21 @@ function KioskDesk() {
             <KioskSteps at={1} />
             <h2 className="review-ask">{copy.formatAsk.fr}</h2>
             <p className="pair-fr">{copy.formatAsk.en}</p>
-            <div className="format-doors">
-              <button className="btn btn-gold format-door" type="button" onClick={() => pickFormat(false)}>
+            <div className="booth-actions format-doors">
+              <button className="btn btn-gold format-door booth-btn-primary" type="button" onClick={() => pickFormat(false)}>
                 <Pair en={copy.formatPhoto.en} fr={copy.formatPhoto.fr} />
                 <small>{copy.formatPhotoHint.fr}</small>
               </button>
-              <button className="btn btn-ghost format-door" type="button" onClick={() => pickFormat(true)}>
+              <button className="btn btn-ghost format-door booth-btn-secondary" type="button" onClick={() => pickFormat(true)}>
                 <Pair en={copy.formatFilm.en} fr={copy.formatFilm.fr} />
                 <small>{copy.formatFilmHint.fr}</small>
               </button>
-              <button className="btn btn-ghost format-door" type="button" onClick={() => pickFormat(true)}>
+              <button className="btn btn-ghost format-door booth-btn-secondary" type="button" onClick={() => pickFormat(true)}>
                 <Pair en={copy.formatBoth.en} fr={copy.formatBoth.fr} />
                 <small>{copy.formatBothHint.fr}</small>
               </button>
             </div>
-            <button className="btn btn-quiet mt-3 w-full" type="button" onClick={() => setStep("review")}>
+            <button className="btn btn-quiet booth-link-tertiary mt-3 w-full" type="button" onClick={() => setStep("review")}>
               <Pair en={copy.back.en} fr={copy.back.fr} />
             </button>
           </div>
@@ -788,11 +909,11 @@ function KioskDesk() {
             <ThemePicker prompts={prompts} selected={selected} onToggle={toggleTheme} guest max={lookCap} />
             <input className="field mt-3" type="email" placeholder={copy.email.fr} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
-          <div className="kiosk-desk-dock">
-            <button className="btn btn-gold w-full" disabled={!selected.length} onClick={() => void submit()}>
+          <div className="kiosk-desk-dock booth-actions-stack">
+            <button className="btn btn-gold booth-btn-primary w-full" disabled={!selected.length} onClick={() => void submit()}>
               <Pair en={make.en} fr={make.fr} />
             </button>
-            <button className="btn btn-quiet mt-3 w-full" type="button" onClick={() => setStep(allowVideo ? "format" : "review")}>
+            <button className="btn btn-quiet booth-link-tertiary mt-3 w-full" type="button" onClick={() => setStep(allowVideo ? "format" : "review")}>
               <Pair en={copy.back.en} fr={copy.back.fr} />
             </button>
           </div>
@@ -816,9 +937,11 @@ function KioskDesk() {
           <h1 className="mt-4 text-5xl">{copy.queued.fr}</h1>
           <p className="pair-fr mt-3">{copy.queued.en}</p>
           <p className="mt-5 text-[#c6bba8]">{copy.queuedHint.fr}</p>
-          <button className="btn btn-gold mt-10 w-full" onClick={() => { resetShot(); setStep("attract"); }}>
-            <Pair en={copy.next.en} fr={copy.next.fr} />
-          </button>
+          <div className="booth-actions-stack mt-10">
+            <button className="btn btn-gold booth-btn-primary w-full" onClick={() => { resetShot(); setStep("attract"); }}>
+              <Pair en={copy.next.en} fr={copy.next.fr} />
+            </button>
+          </div>
         </section>
       ) : null}
     </main>
