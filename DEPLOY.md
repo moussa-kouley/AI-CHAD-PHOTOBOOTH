@@ -2,8 +2,8 @@
 
 ## Tablet booth (after deploy)
 
-Live now: **https://ai-chad-photobooth.vercel.app/kiosk/dary2026**  
-(PWA `start_url` is `/kiosk/dary2026`. After a custom domain, update `APP_URL` and use that host.)
+Live now: **https://photobooth.abbaly.com/kiosk/dary2026**  
+(Fallback: https://ai-chad-photobooth.vercel.app/kiosk/dary2026. PWA `start_url` is `/kiosk/dary2026`. Keep `APP_URL` on the live custom domain.)
 
 ---
 
@@ -15,6 +15,10 @@ Live now: **https://ai-chad-photobooth.vercel.app/kiosk/dary2026**
 ---
 
 ## B. Vercel env names (paste values from your local `.env`)
+
+**Which project?** Custom domain `photobooth.abbaly.com` is **`ai-chad-photobooth-bt5k`**. Local `.vercel` may still link to **`ai-chad-photobooth`**. Set env on the project that owns the live domain, then **Redeploy**.
+
+Required for guest `POST /api/sessions` on Vercel (cloud Storage): `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`. Without the URL, the server cannot create a Supabase client and returns **503** `STORAGE_UNAVAILABLE`. Bucket `media` must allow `application/json` (session JSON) as well as images.
 
 Project → **Settings** → **Environment Variables** → Production:
 
