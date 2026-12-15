@@ -88,30 +88,34 @@ function region(
   };
 }
 
-/** More Chad regions — authentic clothes + place. */
+/**
+ * Official 23 provinces (Festival DARY naming).
+ * Cover assets: unique files preferred; shared covers documented in comments where assets are missing.
+ */
 export const EVENT_TEMPLATES: readonly DaryTemplate[] = [
-  region("ndjamena", "Ndjamena", "N’Djamena", "Bazin riche · cobalt", "Capitale — grand boubou bazin brillant, broderie or (pas de pagne sud).", "ndjamena"),
-  region("abeche", "Abeche", "Abéché", "Jalabiya · tobe Ouaddaï", "Est sultanat — jalabiya bordeaux/ocre + tobe drapée (pas de bazin cobalt).", "abeche"),
-  region("kanem", "Kanem", "Kanem", "Tunique Kanembou", "Bornou — tunique brodée poitrine sur pantalon, robe claire.", "kanem", "center 20%"),
-  region("moundou", "Moundou", "Moundou", "Complets · wax", "Sud Logone — complets/pagne wax, aucun chèche ni gandoura blanche.", "moundou"),
-  region("sara", "Sara", "Sara", "Coton tissé · cauris", "Sud Sara — coton géométrique, perles et cauris (pas de bazin).", "sara"),
-  region("tibesti", "Tibesti", "Tibesti", "Darrah · kadamoul", "Toubou Teda — robe simple + long kadamoul, presque sans broderie.", "tibesti", "center 20%"),
-  region("ennedi", "Ennedi", "Ennedi", "Zaghawa · indigo", "Hauts plateaux — crème/indigo, peu de bijoux (perles/ambre).", "ennedi"),
-  region("guera", "Guera", "Guéra", "Hadjeray · terre", "Massif — boubou matte ocre/terracotta, pagne rouge-indigo.", "guera"),
-  region("batha", "Batha", "Batha", "Kaftan Sahel", "Pastoral — gandoura courte sable + bande indigo, foulards.", "batha"),
-  region("sarh", "Sarh", "Sarh", "Festa Moyen-Chari", "Sud — chemise festa jaune-turquoise-rouge, pagne de danse.", "sarh"),
-  region("borkou", "Borkou", "Borkou", "Gorane · cuir", "Faya — gandoura sable, kadamoul, accents cuir d’éleveur.", "tibesti", "center 20%"),
-  region("lac", "Lac", "Lac", "Rive · roseau", "Bol — tunique légère tons roseau/vert d’eau, petit bonnet.", "kanem", "center 20%"),
-  region("salamat", "Salamat", "Salamat", "Savane · rouille", "Sud-est — boubou brun-rouille mat, pagne ocre-vert feuille.", "guera"),
-  region("wadifira", "WadiFira", "Wadi Fira", "Safran · Darfour", "Biltine — robe safran brodée, tobe rouge-safran.", "abeche"),
-  region("mayokebbi", "MayoKebbi", "Mayo-Kebbi", "Massa · fleuve", "Bongor — chemise courte + pagne vert-jaune-rouge, pas de turban.", "moundou"),
-  region("mandoul", "Mandoul", "Mandoul", "Bandes · cauris", "Koumra — tunicot coton à bandes, pagne et cauris.", "sara"),
-  region("tandjile", "Tandjile", "Tandjilé", "Complets Laï", "Logone — complets assortis wax, gele, sans robe du nord.", "moundou"),
-  region("sila", "Sila", "Sila", "Ocre · Goz Beida", "Est — robe ocre/bordeaux, tobe Sahel (frontière Ouaddaï).", "abeche"),
-  region("charibaguirmi", "ChariBaguirmi", "Chari-Baguirmi", "Cour Bagirmi", "Massenya — boubou crème/vert doux, broderie de cour retenue.", "charibaguirmi"),
-  region("hadjerlamis", "HadjerLamis", "Hadjer-Lamis", "Sable · foulard", "Massakory — robe sable, foulards jaune et rouge.", "batha"),
-  region("doba", "Doba", "Doba", "Teal · Logone", "Sud — chemise teal-jaune, pagne vif (ville coton).", "moundou"),
-  region("amtiman", "AmTiman", "Am Timan", "Marché · vert", "Salamat — boubou vert feuille, pagne de marché.", "guera"),
+  region("barhelgazel", "BarhElGazel", "Barh El Gazel", "Kreda · kadamoul", "Moussoro — Sahel pastoral Kreda/Daza, gandoura claire et kadamoul (héritage nord).", "batha", "center 20%"), // cover: shares Batha (no dedicated file)
+  region("batha", "Batha", "Batha", "Gandoura · indigo", "Ati — gandoura sable à bande indigo, foulards colorés (culture arabe du Batha).", "batha"),
+  region("borkou", "Borkou", "Borkou", "Gorane · cuir", "Faya — robe claire Gorane/Daza, kadamoul, accents cuir d’éleveur.", "tibesti", "center 20%"), // cover: shares Tibesti
+  region("charibaguirmi", "ChariBaguirmi", "Chari-Baguirmi", "Cour Bagirmi", "Massenya — boubou crème/vert doux de cour, foulard peul éventuel.", "charibaguirmi"),
+  region("ennediest", "EnnediEst", "Ennedi Est", "Zaghawa · indigo", "Am-Djarass — crème/indigo Zaghawa-Bideyat, bijoux sobres ambre/perles.", "ennedi"),
+  region("ennediouest", "EnnediOuest", "Ennedi Ouest", "Pastoral · géométrie", "Fada — robes claires + foulards géométriques colorés (textiles pastoraux).", "ennedi"), // cover: shares Ennedi Est
+  region("guera", "Guera", "Guéra", "Hadjeray · terre", "Mongo — boubou matte ocre/terracotta, pagne rouge-indigo Hadjeray.", "guera"),
+  region("hadjerlamis", "HadjerLamis", "Hadjer-Lamis", "Boubou · Sahel", "Massakory — boubou blanc/sable et kadamoul léger, foulards vifs.", "batha"), // cover: shares Batha
+  region("kanem", "Kanem", "Kanem", "Tunique Kanembou", "Mao — tunique brodée Kanembu sur pantalon, robe claire, ambre pour femmes.", "kanem", "center 20%"),
+  region("lac", "Lac", "Lac", "Rive · roseau", "Bol — tunique légère tons roseau/vert d’eau (esprit Kanembu/Buduma).", "kanem", "center 20%"), // cover: shares Kanem
+  region("logoneoccidental", "LogoneOccidental", "Logone Occidental", "Complets · wax", "Moundou — complets/pagne wax soigneusement confectionnés (Djara, Maou, Baoundaye, Lang).", "moundou"),
+  region("logoneoriental", "LogoneOriental", "Logone Oriental", "Teal · coton", "Doba — chemise festa teal-jaune + pagne vif du bassin du Logone.", "moundou"), // cover: shares Logone Occidental
+  region("mandoul", "Mandoul", "Mandoul", "Bandes · cauris", "Koumra — coton géométrique à bandes, perles et cauris.", "sara"),
+  region("mayokebbiest", "MayoKebbiEst", "Mayo-Kebbi Est", "Festa Massa", "Bongor — coton/pagne festa Massa (souvenir ; peaux Guruna réservées au rituel).", "sara"), // cover: shares Mandoul
+  region("mayokebbiouest", "MayoKebbiOuest", "Mayo-Kebbi Ouest", "Guidar · pagne", "Pala — complets/pagne colorés Guidar, coton artisanal du sud-ouest.", "moundou"), // cover: shares Logone
+  region("moyenchari", "MoyenChari", "Moyen-Chari", "Festa Sara", "Sarh — chemise festa jaune-turquoise-rouge, pagne de danse Sara.", "sarh"),
+  region("ndjamena", "Ndjamena", "N’Djaména", "Bazin riche · cobalt", "Capitale — grand boubou bazin brillant cobalt/or (pas de pagne sud).", "ndjamena"),
+  region("ouaddai", "Ouaddai", "Ouaddaï", "Jalabiya · tobe", "Abéché — jalabiya bordeaux/ocre sultanat + tobe drapée (pas de bazin cobalt).", "abeche"),
+  region("salamat", "Salamat", "Salamat", "Savane · rouille", "Am Timan — boubou brun-rouille mat, pagne ocre-vert feuille (Zakouma).", "guera"), // cover: shares Guéra
+  region("sila", "Sila", "Sila", "Boubou blanc · hanche", "Goz Beïda — boubous blancs avec turban attaché à la hanche (Rachad / Richat).", "abeche"), // cover: shares Ouaddaï
+  region("tandjile", "Tandjile", "Tandjilé", "Complets · perles", "Laï — complets/pagne assortis, accents perles tissées (pas de robe du nord).", "moundou"), // cover: shares Logone
+  region("tibesti", "Tibesti", "Tibesti", "Darrah · kadamoul", "Bardai — robe claire Toubou/Teda + long kadamoul, presque sans broderie.", "tibesti", "center 20%"),
+  region("wadifira", "WadiFira", "Wadi Fira", "Béré rouge", "Biltine — habits blancs et écharpes rouges (béré rouge), tobe/foulard rouge.", "abeche"), // cover: shares Ouaddaï
 ];
 
 export const KIDS_TEMPLATES: readonly DaryTemplate[] = [
@@ -308,8 +312,25 @@ export function eventLookTitles() {
   return [...new Set(ALL_EVENT_TEMPLATES.map((item) => item.look))];
 }
 
+/** Old city-based look keys → current province look titles (kiosk ?look= / bookmarks). */
+const LOOK_ALIASES: Record<string, string> = {
+  abeche: "Ouaddai",
+  "abéché": "Ouaddai",
+  moundou: "LogoneOccidental",
+  sarh: "MoyenChari",
+  doba: "LogoneOriental",
+  sara: "Mandoul",
+  amtiman: "Salamat",
+  "am timan": "Salamat",
+  ennedi: "EnnediEst",
+  mayokebbi: "MayoKebbiEst",
+  "mayo-kebbi": "MayoKebbiEst",
+};
+
 export function eventTemplateByLook(look: string) {
-  const needle = look.trim().toLowerCase();
+  const raw = look.trim();
+  const aliased = LOOK_ALIASES[raw.toLowerCase()] || raw;
+  const needle = aliased.toLowerCase();
   return ALL_EVENT_TEMPLATES.find(
     (item) =>
       item.look.toLowerCase() === needle ||
