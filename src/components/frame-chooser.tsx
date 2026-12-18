@@ -71,6 +71,14 @@ function FrameSheet({
     );
   }
 
+  if (frame.id === "igf") {
+    return (
+      <span className="sheet sheet-poster sheet-igf">
+        <span className="sheet-dary-mark">IGF 2026</span>
+      </span>
+    );
+  }
+
   if (frame.id === "held") {
     return (
       <span className={`sheet sheet-salon${logo ? " sheet-has-mark" : ""}`} style={{ "--gold": gold } as CSSProperties}>

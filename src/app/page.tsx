@@ -4,6 +4,18 @@ import { BrandMark } from "@/components/brand-mark";
 import { HomeHeroMoments } from "@/components/home-hero-moments";
 import { HomeSessionCta } from "@/components/home-session-cta";
 import { BRAND } from "@/lib/brand";
+import { DARY_DATES, DARY_EDITION, DARY_PLACE, DARY_THEME, EVENT_PUBLIC_TOKEN } from "@/lib/dary-agenda";
+import {
+  IGF_CITY,
+  IGF_DATES,
+  IGF_EVENT,
+  IGF_LOGOS,
+  IGF_PUBLIC_TOKEN,
+  IGF_THEME,
+  IGF_THEME_TAIL,
+  IGF_TITLE,
+  IGF_VENUE,
+} from "@/lib/igf-agenda";
 
 const GALLERY = [
   { src: "/themes/nation.webp", title: "Nation" },
@@ -39,6 +51,7 @@ export default async function HomePage({
         <BrandMark href="/" />
         <div className="saas-bar-end">
           <nav aria-label="Principal">
+            <a href="#events">Événements</a>
             <a href="#booth">Booth</a>
             <a href="#moments">Moments</a>
             <a href="#produit">Produit</a>
@@ -103,6 +116,65 @@ export default async function HomePage({
             </Link>
           </div>
           <HomeSessionCta />
+        </div>
+      </section>
+
+      <section id="events" className="saas-events" aria-label="Booths publics">
+        <div className="saas-events-head">
+          <p className="eyebrow">Booths en direct · Live booths</p>
+          <h2>Entrez sans compte</h2>
+          <p>Deux événements ouverts à tous — choisissez le vôtre et prenez la photo.</p>
+        </div>
+        <div className="saas-events-grid">
+          <article className="event-card event-card-dary">
+            <div className="event-card-brand">
+              <img src="/brand/dary-festival.jpg" alt="Festival DARY" className="event-card-crest" />
+              <div>
+                <p className="event-card-kicker">Festival culturel du Tchad · {DARY_EDITION}</p>
+                <h3>Festival DARY</h3>
+              </div>
+            </div>
+            <p className="event-card-theme">{DARY_THEME}</p>
+            <p className="event-card-meta">
+              <b>{DARY_DATES}</b>
+              <span>{DARY_PLACE}</span>
+            </p>
+            <div className="event-card-cta">
+              <Link className="btn btn-gold" href="/dary">
+                Choisir un look
+              </Link>
+              <Link className="btn btn-ghost" href={`/kiosk/${EVENT_PUBLIC_TOKEN}`}>
+                Ouvrir le booth
+              </Link>
+            </div>
+          </article>
+
+          <article className="event-card event-card-igf">
+            <div className="event-card-logos">
+              <img src={IGF_LOGOS.un} alt="Internet Governance Forum" />
+              <img src={IGF_LOGOS.event} alt="IGF 2026 Kenya" className="event-card-logo-hero" />
+              <img src={IGF_LOGOS.yigf} alt="Chad Youth Internet Governance Forum" />
+            </div>
+            <p className="event-card-kicker">{IGF_EVENT} · Nairobi</p>
+            <h3>{IGF_TITLE}</h3>
+            <p className="event-card-theme">
+              {IGF_THEME} — {IGF_THEME_TAIL}
+            </p>
+            <p className="event-card-meta">
+              <b>{IGF_DATES}</b>
+              <span>
+                {IGF_VENUE} · {IGF_CITY}
+              </span>
+            </p>
+            <div className="event-card-cta">
+              <Link className="btn event-card-btn-igf" href="/igf">
+                Choose a look
+              </Link>
+              <Link className="btn btn-ghost" href={`/kiosk/${IGF_PUBLIC_TOKEN}?look=IGFOriginal`}>
+                Open the booth
+              </Link>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -254,7 +326,9 @@ export default async function HomePage({
           {" · "}
           <Link href="/super">Super</Link>
           {" · "}
-          <Link href="/dary">Live</Link>
+          <Link href="/dary">DARY</Link>
+          {" · "}
+          <Link href="/igf">IGF 2026</Link>
         </p>
       </footer>
     </main>

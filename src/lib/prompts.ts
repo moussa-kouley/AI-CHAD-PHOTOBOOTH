@@ -418,6 +418,30 @@ export const SYSTEM_PROMPTS = [
     videoHint: "Still frame only.",
   },
   {
+    category: "IGF",
+    title: "IGFOriginal",
+    body: `FRAME_ONLY. Do not transform the guest. Keep the original photo exactly as uploaded — non-generative clean-up only (sharpen, denoise, light and colour balance, upscale), then the IGF 2026 frame.`,
+    videoHint: "Still frame only.",
+  },
+  {
+    category: "IGF",
+    title: "IGFTchad",
+    body: `${ROLE} ${PRESENCE} IGF 2026 Nairobi souvenir — CHADIAN DELEGATE look. GARMENT FAMILY: shiny bazin riche. If a man is already in the photo: grand boubou in cobalt blue (#002664) with dense gold hand-embroidery on the chest plastron and cuffs, matching trousers, small embroidered kufi. If a woman is already in the photo: fitted bazin complet (blouse + wrapper) in the same cobalt and gold, structured foulard, discreet gold jewellery. Tiny blue-yellow-red embroidery accents only — never paint a flag. Place: elegant international summit lobby in Nairobi at dusk, warm architectural light, soft bokeh, teal and warm accent glow. Photoreal. No logos. No badges with readable text. No text.`,
+    videoHint: "Cloth catches lobby light. Face locked.",
+  },
+  {
+    category: "IGF",
+    title: "IGFKenya",
+    body: `${ROLE} ${PRESENCE} IGF 2026 Nairobi souvenir — KENYAN festive look, respectful and contemporary. GARMENT FAMILY: Maasai-inspired shuka + beadwork over smart clothes. If a man is already in the photo: red-and-blue checked shuka cloth draped over one shoulder above a crisp shirt, a colourful beaded collar necklace (red, white, blue, green, yellow beads). If a woman is already in the photo: red checked shuka wrap or modern kitenge dress, a wide flat beaded collar necklace and beaded earrings. Celebration souvenir, not costume — no spears, no shields, no face paint, no headdress that hides the face. Place: Nairobi skyline at golden hour with the cylindrical KICC tower softly blurred far behind. Photoreal. No logos. No text.`,
+    videoHint: "Golden hour over Nairobi. Face locked.",
+  },
+  {
+    category: "IGF",
+    title: "IGFAfrique",
+    body: `${ROLE} ${PRESENCE} IGF 2026 Nairobi souvenir — PAN-AFRICAN conference elegance. If a man is already in the photo: tailored charcoal or navy suit with a kente or kitenge accent (pocket square, lapel trim or tie), crisp shirt. If a woman is already in the photo: structured kitenge/ankara print dress or tailored blazer with kente trim, statement earrings. Refined, modern, professional. Place: modern international conference hall, soft teal stage light with warm key light, blurred audience-free seating and screens with no readable content. Photoreal. No logos. No readable badges. No text.`,
+    videoHint: "Stage light breathes. Face locked.",
+  },
+  {
     category: "DaryKids",
     title: "Parade",
     body: `${ROLE} ${PRESENCE} CHILD Festival DARY parade look. Same child face and age — never turn them into an adult. Dress them in joyful kid-sized Chadian festival clothes in Chad flag colours: cobalt blue, yellow and red (embroidery/trim only — never a painted flag). Mini-boubou or colourful pagne set, soft cap or ribbon that does not hide the face, playful beads. Sunny DARY parade lane with blue-yellow-red festival banners softly blurred. Magical but photoreal, warm and safe. No logos. No text.`,

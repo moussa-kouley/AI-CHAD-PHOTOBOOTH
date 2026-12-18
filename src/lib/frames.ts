@@ -5,6 +5,7 @@ export const FRAMES = [
   { id: "instant", name: "Plate", note: "Un cliché. Large marge ivoire.", paper: "#f7f3ea", ink: "#111111" },
   { id: "held", name: "Salon", note: "Un portrait seul, comme au mur.", paper: "#ebe6db", ink: "#1b1b1b" },
   { id: "poster", name: "Affiche DARY", note: "Souvenir Festival DARY. Votre photo dans le cadre.", paper: "#0b0907", ink: "#f4ede2" },
+  { id: "igf", name: "IGF 2026", note: "Souvenir IGF 2026 Nairobi. Logos officiels, QR de partage.", paper: "#ffffff", ink: "#111111" },
 ] as const;
 
 export type FrameId = (typeof FRAMES)[number]["id"];
@@ -26,4 +27,6 @@ export const FRAME_ALIASES: Record<string, FrameId> = {
   dary: "poster",
   poster: "poster",
   affiche: "poster",
+  igf: "igf",
+  igf2026: "igf",
 };

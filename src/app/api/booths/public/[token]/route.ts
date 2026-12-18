@@ -1,5 +1,6 @@
 import { jsonError } from "@/lib/errors";
 import { eventGuestBooth, eventGuestPrompts, EVENT_PUBLIC_TOKEN } from "@/lib/dary-agenda";
+import { igfGuestBooth, igfGuestPrompts, isIgfToken } from "@/lib/igf-agenda";
 import { isPrismaConnectable } from "@/lib/db-ready";
 import { prisma } from "@/lib/db";
 import { defaultFeatureMap, resolveFeatures } from "@/lib/features";
@@ -8,6 +9,14 @@ import { parseBrand } from "@/lib/brand-schema";
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
     const { token } = await params;
+
+    if (isIgfToken(token)) {
+      const features = await resolveFeatures({ captureMode: "camera_upload" });
+      return Response.json(
+        { booth: { ...igfGuestBooth(), captureMode: "camera_upload", features }, prompts: igfGuestPrompts(), features },
+        { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" } },
+      );
+    }
 
     // Festival DARY guest path stays available even when studio DB is down.
     if (token === EVENT_PUBLIC_TOKEN || !isPrismaConnectable()) {

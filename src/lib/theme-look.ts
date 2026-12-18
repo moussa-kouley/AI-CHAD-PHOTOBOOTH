@@ -1,6 +1,11 @@
 export type ThemeLook = { wash: string; note: string; cover?: string; motif?: string; plate?: boolean; hint?: string };
 
 export const THEME_LOOK: Record<string, ThemeLook> = {
+  // IGF 2026 Nairobi — culture covers reuse existing theme stills (no dedicated IGF shoot yet).
+  IGFOriginal: { wash: "linear-gradient(165deg,#141414 0%,#3d8b8b 46%,#b8232f 100%)", note: "IGF", cover: "/themes/igf/preview.png", motif: "horizon", plate: false, hint: "Original" },
+  IGFTchad: { wash: "linear-gradient(165deg,#002664 0%,#d4ae63 46%,#141414 100%)", note: "IGF", cover: "/themes/dary/ndjamena.jpg", motif: "horizon", plate: false, hint: "Tchad" },
+  IGFKenya: { wash: "linear-gradient(165deg,#141414 0%,#b8232f 46%,#1e7a3c 100%)", note: "IGF", cover: "/themes/fgi-reseau.jpg", motif: "horizon", plate: false, hint: "Kenya" },
+  IGFAfrique: { wash: "linear-gradient(165deg,#2a6767 0%,#c88828 48%,#141414 100%)", note: "IGF", cover: "/themes/fgi-forum.jpg", motif: "horizon", plate: false, hint: "Africa" },
   FGI: { wash: "linear-gradient(165deg,#002664 0%,#1a7ad9 48%,#050508 100%)", note: "FGI", cover: "/themes/fgi-cover.jpg", motif: "horizon", hint: "10e édition" },
   IA: { wash: "linear-gradient(165deg,#041428 0%,#0a5ad4 48%,#050508 100%)", note: "IA", cover: "/themes/fgi-ia.jpg", motif: "horizon", hint: "N’Djamena" },
   Cyber: { wash: "linear-gradient(165deg,#020814 0%,#0a3a88 50%,#c8a25a 100%)", note: "Cybersécurité", cover: "/themes/fgi-cyber.jpg", motif: "horizon", hint: "Tchad" },
@@ -173,7 +178,7 @@ const OLD_TITLES: Record<string, string> = {
   "Mayo-Kebbi": "MayoKebbiEst",
 };
 
-export const CATEGORY_ORDER = ["Dary", "DaryKids", "DaryFrame", "Africa", "World", "SciFi", "Movies", "Funny", "Horizon", "Jeunesse", "Atelier", "XR", "Chad", "Tchad", "Birthday", "Wedding", "Party", "Baby", "Grad", "Worlds", "Night", "Identity", "Art", "Custom"];
+export const CATEGORY_ORDER = ["IGF", "Dary", "DaryKids", "DaryFrame", "Africa", "World", "SciFi", "Movies", "Funny", "Horizon", "Jeunesse", "Atelier", "XR", "Chad", "Tchad", "Birthday", "Wedding", "Party", "Baby", "Grad", "Worlds", "Night", "Identity", "Art", "Custom"];
 
 const MOTIF: Record<string, string> = {
   Birthday: "birthday",
@@ -188,6 +193,7 @@ const MOTIF: Record<string, string> = {
   Chad: "horizon",
   Tchad: "horizon",
   Dary: "dary",
+  IGF: "horizon",
   FGI: "horizon",
   IA: "horizon",
   Cybersécurité: "horizon",

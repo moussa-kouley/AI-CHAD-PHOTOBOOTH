@@ -7,6 +7,7 @@ import { FRAME_ALIASES, type FrameId } from "./frames";
 import { type BrandKit } from "./brand-schema";
 import { containStill } from "./contain-still";
 import { composeDaryPoster } from "./dary-poster";
+import { composeIgfPoster } from "./igf-poster";
 import { SOCIAL_H, SOCIAL_W } from "./social";
 import { BRAND } from "./brand";
 import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
@@ -42,7 +43,7 @@ function clip(value: string, max: number) {
 }
 
 function resolveFrame(frame: string): FrameId {
-  if (frame === "strip" || frame === "sparkle" || frame === "brand" || frame === "instant" || frame === "held" || frame === "poster") {
+  if (frame === "strip" || frame === "sparkle" || frame === "brand" || frame === "instant" || frame === "held" || frame === "poster" || frame === "igf") {
     return frame;
   }
   return FRAME_ALIASES[frame] || "strip";
@@ -317,6 +318,9 @@ export async function composeBrandedStill(
   const gold = hex(brand.primary);
   if (frame === "poster") {
     return composeDaryPoster(input, shareUrl, extras?.themeTitle, extras?.printProfile || ACTIVE_PRINT_PROFILE);
+  }
+  if (frame === "igf") {
+    return composeIgfPoster(input, shareUrl, extras?.printProfile || ACTIVE_PRINT_PROFILE);
   }
   if (frame === "sparkle") {
     return composeSocial(input, brand, shareUrl, extras, {

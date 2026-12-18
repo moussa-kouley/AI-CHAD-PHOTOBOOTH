@@ -29,6 +29,8 @@ import {
   resolveGroupKind,
 } from "@/lib/dary-audience";
 import { EVENT_PUBLIC_TOKEN, eventGuestBooth, eventGuestPrompts, eventTemplateByLook, templateCover, templateGuest } from "@/lib/dary-agenda";
+import { IGF_TEMPLATES, igfGuestBooth, igfGuestPrompts, igfTemplateByLook, isIgfToken } from "@/lib/igf-agenda";
+import { IgfFrame } from "@/components/igf-frame";
 import { readApiJson } from "@/lib/api-json";
 
 type Prompt = { id: string; title: string; category: string; scope?: string; body?: string };
@@ -50,6 +52,22 @@ type Step = "attract" | "camera" | "review" | "format" | "style" | "sending" | "
 
 const EVENT_PROMPTS = eventGuestPrompts();
 const EVENT_BOOTH = eventGuestBooth();
+const IGF_PROMPTS = igfGuestPrompts();
+const IGF_BOOTH = igfGuestBooth();
+const DARY_COVERS = attractCovers();
+const IGF_DEFAULT_LOOK = IGF_TEMPLATES[0].look;
+const IGF_COVERS = IGF_TEMPLATES.map((item) => [item.look, { cover: item.cover }] as const);
+
+type StageLook = {
+  look: string;
+  title: string;
+  topic: string;
+  blurb: string;
+  portrait: string;
+  frameOnly?: boolean;
+  cover: string;
+  guest: string;
+};
 
 export default function KioskPage() {
   return (
@@ -68,27 +86,43 @@ function KioskDesk() {
   const groupKind = resolveGroupKind(audience, search.get("kind") || search.get("groupKind"));
   const groupMeta = groupKind ? DARY_GROUP_KINDS.find((item) => item.id === groupKind) : null;
   const whoLabel = audienceLabel(audience, groupKind);
-  const eventLook = eventTemplateByLook(lookName);
+  const igfBooth = isIgfToken(token);
+  const eventLook = igfBooth ? undefined : eventTemplateByLook(lookName);
+  const igfLook = igfBooth ? igfTemplateByLook(lookName) : undefined;
+  const stageLook: StageLook | undefined = igfLook
+    ? { ...igfLook, guest: igfLook.cover }
+    : eventLook
+      ? {
+          ...eventLook,
+          cover: templateCover(eventLook, audience, groupKind),
+          guest: templateGuest(eventLook, audience, groupKind),
+        }
+      : undefined;
   const packName = (search.get("pack") || eventLook?.pack || "").trim();
-  const changeLooksHref =
-    audience === "kids" || eventLook?.pack === "kids"
+  const changeLooksHref = igfBooth
+    ? "/igf#looks"
+    : audience === "kids" || eventLook?.pack === "kids"
       ? `/dary?who=kids&pack=${encodeURIComponent(packName || "kids")}#choix`
       : audience === "group"
         ? `/dary?who=group&kind=${encodeURIComponent(groupKind || "mix")}&pack=${encodeURIComponent(packName || "regions")}#choix`
         : audience
           ? `/dary?who=${audience}&pack=${encodeURIComponent(packName || "regions")}#choix`
           : "/dary#qui";
-  const isEvent = token === EVENT_PUBLIC_TOKEN;
-  const lookLocked = Boolean(eventLook);
+  const isEvent = token === EVENT_PUBLIC_TOKEN || igfBooth;
+  const lookLocked = Boolean(stageLook);
+  const fallbackBooth = igfBooth ? IGF_BOOTH : EVENT_BOOTH;
+  const fallbackPrompts = igfBooth ? IGF_PROMPTS : EVENT_PROMPTS;
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [booth, setBooth] = useState<Booth | null>(isEvent ? EVENT_BOOTH : null);
-  const [prompts, setPrompts] = useState<Prompt[]>(isEvent ? EVENT_PROMPTS : []);
+  const [booth, setBooth] = useState<Booth | null>(isEvent ? fallbackBooth : null);
+  const [prompts, setPrompts] = useState<Prompt[]>(isEvent ? fallbackPrompts : []);
   const allowCamera = booth?.features?.camera !== false && booth?.captureMode !== "upload_only";
   const allowUpload = booth?.features?.upload !== false && booth?.captureMode !== "camera_only";
   const allowVideo = Boolean(booth?.videoEnabled) && booth?.features?.video !== false;
   const [step, setStep] = useState<Step>("attract");
-  const [selected, setSelected] = useState<string[]>(eventLook ? [eventLook.look] : []);
+  const [selected, setSelected] = useState<string[]>(
+    stageLook ? [stageLook.look] : igfBooth ? [IGF_DEFAULT_LOOK] : [],
+  );
   const [wantVideo, setWantVideo] = useState(false);
   const [email, setEmail] = useState("");
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -116,7 +150,7 @@ function KioskDesk() {
   const lensOpen = camReady || lens.live;
   const counting = count !== null;
   const captureRound = useRef(0);
-  const covers = attractCovers();
+  const covers = igfBooth ? IGF_COVERS : DARY_COVERS;
 
   function poke() {
     setIdle((value) => value + 1);
@@ -145,7 +179,7 @@ function KioskDesk() {
         if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : copy.boothDown.fr);
         if (!data.booth) throw new Error(copy.boothDown.fr);
         setBooth(data.booth);
-        const nextPrompts = data.prompts?.length ? data.prompts : isEvent ? EVENT_PROMPTS : [];
+        const nextPrompts = data.prompts?.length ? data.prompts : isEvent ? fallbackPrompts : [];
         setPrompts(nextPrompts);
         const locked = lookName
           ? nextPrompts.find((item) => item.title.toLowerCase() === lookName.toLowerCase() || item.id.toLowerCase() === lookName.toLowerCase())
@@ -157,7 +191,9 @@ function KioskDesk() {
               ? [lookName]
               : data.booth.promptMode === "automatic"
                 ? nextPrompts.slice(0, 1).map((item) => item.id)
-                : [],
+                : igfBooth
+                  ? [IGF_DEFAULT_LOOK]
+                  : [],
         );
         setWantVideo(false);
         setError("");
@@ -175,7 +211,7 @@ function KioskDesk() {
         .catch(() => setOperator(false));
     }
     return () => control.abort();
-  }, [token, lookName, isEvent, lookLocked]);
+  }, [token, lookName, isEvent, lookLocked, fallbackPrompts, igfBooth]);
 
   useEffect(() => {
     if (!askLens) return;
@@ -587,17 +623,17 @@ function KioskDesk() {
       {error ? <p className="kiosk-toast">{error}</p> : null}
 
       {step === "attract" ? (
-        <section className="relative min-h-dvh overflow-hidden" data-look={eventLook ? "true" : undefined}>
+        <section className="relative min-h-dvh overflow-hidden" data-look={stageLook ? "true" : undefined} data-igf={igfBooth || undefined}>
           <div className="attract-stage">
-            {(eventLook
-              ? [["look", { cover: templateCover(eventLook, audience, groupKind) }]] as const
+            {(stageLook
+              ? [["look", { cover: stageLook.cover }]] as const
               : covers
             ).map(([name, look], index) =>
               look.cover ? (
                 <div
                   key={name}
                   className="attract-slide"
-                  data-on={eventLook || index === still % Math.max(covers.length, 1) ? "true" : undefined}
+                  data-on={stageLook || index === still % Math.max(covers.length, 1) ? "true" : undefined}
                 >
                   <img
                     src={look.cover}
@@ -607,7 +643,7 @@ function KioskDesk() {
                     loading={index < 2 ? "eager" : "lazy"}
                     decoding="async"
                   />
-                  {!eventLook ? (
+                  {!stageLook ? (
                     <img
                       src={look.cover}
                       alt=""
@@ -621,7 +657,7 @@ function KioskDesk() {
             )}
           </div>
           <div className="scene-veil" />
-          {eventLook ? (
+          {stageLook ? (
             <div className="look-stage">
               <div className="look-stage-panel">
                 <div className="look-stage-intro">
@@ -632,8 +668,8 @@ function KioskDesk() {
                       <span>{BRAND.product}</span>
                     </div>
                   </div>
-                  <p className="look-stage-topic">{eventLook.topic}</p>
-                  <h1 className="hero-title attract-title">{eventLook.title}</h1>
+                  <p className="look-stage-topic">{stageLook.topic}</p>
+                  <h1 className="hero-title attract-title">{stageLook.title}</h1>
                   {whoLabel ? (
                     <p className="look-stage-audience">
                       {whoLabel}
@@ -641,17 +677,31 @@ function KioskDesk() {
                     </p>
                   ) : null}
                 </div>
-                <DaryFrame
-                  photo={templateGuest(eventLook, audience, groupKind)}
-                  position={eventLook.portrait}
-                  title={eventLook.title}
-                  className="look-dary-poster"
-                />
+                {igfBooth ? (
+                  <IgfFrame photo={stageLook.guest} position={stageLook.portrait} className="look-dary-poster look-igf-poster" />
+                ) : (
+                  <DaryFrame
+                    photo={stageLook.guest}
+                    position={stageLook.portrait}
+                    title={stageLook.title}
+                    className="look-dary-poster"
+                  />
+                )}
                 <div className="look-stage-copy">
-                  <p className="look-stage-lead">{copy.lookPreview.fr}</p>
-                  <p className="attract-line">{eventLook.blurb}</p>
-                  {eventLook.frameOnly ? (
-                    <p className="look-stage-note">Photo originale · cadre DARY seulement</p>
+                  <p className="look-stage-lead">
+                    {igfBooth
+                      ? stageLook.frameOnly
+                        ? "Your photo, kept exactly."
+                        : "Your face. A new outfit and place."
+                      : copy.lookPreview.fr}
+                  </p>
+                  <p className="attract-line">{stageLook.blurb}</p>
+                  {stageLook.frameOnly ? (
+                    <p className="look-stage-note">
+                      {igfBooth
+                        ? "Your exact photo — enhanced, no AI changes · IGF 2026 frame"
+                        : "Photo originale · cadre DARY seulement"}
+                    </p>
                   ) : (
                     <p className="look-stage-note">
                       Exemple de style seulement — vos visages restent ceux de la photo.
@@ -687,7 +737,7 @@ function KioskDesk() {
                       <span>{BRAND.product}</span>
                     </div>
                   </div>
-                  <p className="eyebrow">{copy.attractHint.fr}</p>
+                  <p className="eyebrow">{igfBooth ? "IGF 2026 · Photobooth" : copy.attractHint.fr}</p>
                   <h1 className="hero-title attract-title">{title}</h1>
                   <PathWhisper className="path-whisper-desk" />
                   <p className="attract-line">{guestSubtitle(booth?.subtitle)}</p>

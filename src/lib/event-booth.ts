@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/db";
 import { EVENT_PUBLIC_TOKEN, eventLookTitles } from "@/lib/dary-agenda";
-
-const SLUG = "festival-dary-2026";
+import { IGF_BRAND_JSON, IGF_PUBLIC_TOKEN, IGF_SLUG, igfLookTitles, isIgfToken } from "@/lib/igf-agenda";
 
 /** Omit printSettings so a missing column cannot break guest session creation. */
 const boothSelect = {
@@ -15,10 +14,52 @@ const boothSelect = {
   name: true,
 } as const;
 
-export async function ensureEventBooth() {
-  const selectedPrompts = JSON.stringify(eventLookTitles());
+type EventBoothSpec = {
+  token: string;
+  slug: string;
+  workspaceName: string;
+  boothName: string;
+  locale: string;
+  brand: string;
+  looks: () => string[];
+};
+
+const DARY_SPEC: EventBoothSpec = {
+  token: EVENT_PUBLIC_TOKEN,
+  slug: "festival-dary-2026",
+  workspaceName: "Festival DARY 2026",
+  boothName: "Booth Festival DARY",
+  locale: "fr",
+  brand: JSON.stringify({
+    frame: "poster",
+    eventName: "Festival DARY",
+    subtitle: "8e édition · N’Djamena",
+    primary: "#E4A04A",
+    showTitle: true,
+  }),
+  looks: eventLookTitles,
+};
+
+const IGF_SPEC: EventBoothSpec = {
+  token: IGF_PUBLIC_TOKEN,
+  slug: IGF_SLUG,
+  workspaceName: "IGF 2026 Nairobi",
+  boothName: "Booth IGF 2026",
+  locale: "en",
+  brand: IGF_BRAND_JSON,
+  looks: igfLookTitles,
+};
+
+function specFor(token?: string | null) {
+  return isIgfToken(token) ? IGF_SPEC : DARY_SPEC;
+}
+
+/** Public event booth row for a guest token (DARY by default, IGF for `igf2026`). */
+export async function ensureEventBooth(token?: string | null) {
+  const spec = specFor(token);
+  const selectedPrompts = JSON.stringify(spec.looks());
   const live = {
-    publicToken: EVENT_PUBLIC_TOKEN,
+    publicToken: spec.token,
     isActive: true,
     promptMode: "user_chooses" as const,
     selectedPrompts,
@@ -26,7 +67,7 @@ export async function ensureEventBooth() {
   };
 
   const existing = await prisma.photobooth.findUnique({
-    where: { publicToken: EVENT_PUBLIC_TOKEN },
+    where: { publicToken: spec.token },
     select: boothSelect,
   });
   if (existing) {
@@ -45,7 +86,7 @@ export async function ensureEventBooth() {
   }
 
   const bySlug = await prisma.photobooth.findUnique({
-    where: { slug: SLUG },
+    where: { slug: spec.slug },
     select: boothSelect,
   });
   if (bySlug) {
@@ -58,28 +99,22 @@ export async function ensureEventBooth() {
 
   const workspace = await prisma.workspace.create({
     data: {
-      name: "Festival DARY 2026",
+      name: spec.workspaceName,
       credits: 99_999,
-      locale: "fr",
+      locale: spec.locale,
     },
   });
 
   return prisma.photobooth.create({
     data: {
       workspaceId: workspace.id,
-      name: "Booth Festival DARY",
-      slug: SLUG,
-      publicToken: EVENT_PUBLIC_TOKEN,
+      name: spec.boothName,
+      slug: spec.slug,
+      publicToken: spec.token,
       promptMode: "user_chooses",
       selectedPrompts,
       videoEnabled: false,
-      brand: JSON.stringify({
-        frame: "poster",
-        eventName: "Festival DARY",
-        subtitle: "8e édition · N’Djamena",
-        primary: "#E4A04A",
-        showTitle: true,
-      }),
+      brand: spec.brand,
     },
     select: boothSelect,
   });

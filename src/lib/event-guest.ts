@@ -16,6 +16,14 @@ import {
   isChadianWardrobeLook,
   isFrameOnlyLook,
 } from "./dary-agenda";
+import { enhanceGuestStill } from "./enhance-still";
+import {
+  IGF_BRAND_JSON,
+  igfTemplateByLook,
+  isIgfFrameOnlyLook,
+  isIgfLook,
+  isIgfToken,
+} from "./igf-agenda";
 import { logger } from "./logger";
 import { resolveLooksLocal } from "./looks";
 import { readStored, saveBuffer, saveUpload } from "./storage";
@@ -47,6 +55,8 @@ const EVENT_BRAND = parseBrand(
   }),
 );
 
+const IGF_BRAND = parseBrand(IGF_BRAND_JSON);
+
 async function transformLook(
   look: { title: string; body: string },
   sourcePath: string,
@@ -57,12 +67,17 @@ async function transformLook(
   boothPublicToken = EVENT_PUBLIC_TOKEN,
 ) {
   let outputPath = sourcePath;
+  const igf = isIgfToken(boothPublicToken) || isIgfLook(look.title);
 
-  if (!isFrameOnlyLook(look.title)) {
+  if (igf && isIgfFrameOnlyLook(look.title)) {
+    outputPath = (await saveBuffer(await enhanceGuestStill(await readStored(sourcePath)), "outputs", "jpg")).relative;
+    logger.info({ look: look.title }, "IGF exact-photo look — enhanced original, no generative pass");
+  } else if (!isFrameOnlyLook(look.title)) {
     const guest = await wanWorkingCopy(await readStored(sourcePath));
     const template = eventTemplateByLook(look.title);
     const chadian = isChadianWardrobeLook(look.title);
-    const identityCritical = chadian || audience === "group" || audience === "kids" || audience === "women" || audience === "men";
+    const identityCritical =
+      igf || chadian || audience === "group" || audience === "kids" || audience === "women" || audience === "men";
     // Sample covers show other people and steal identity. For DARY/region/audience looks
     // use text wardrobe + place only (no style image). Optional blurred mood for other packs.
     let scene: string | null = null;
@@ -72,7 +87,9 @@ async function transformLook(
     const who = audience ? audienceDirective(audience, groupKind) : "";
     const preserve =
       " PRESERVE UPLOAD (critical): same people as the guest photo only — same count, same faces, same skin. Keep pose close. Change clothes and background place only. NEVER copy people from examples. NEVER invent a partner, child, elder, or crowd because the region catalog mentions men and women. Solo upload = solo output. Wardrobe is secondary to identity and cast count.";
-    const wardrobeFill = chadian
+    const wardrobeFill = igf
+      ? `${preserve} IGF 2026 Nairobi souvenir. Dress ONLY the guest(s) already in the photo with THIS look’s garments for their gender — ignore the other gender catalog line. Respectful, real cuts, festive but professional. Large in frame, clear headroom. No logos. No text.`
+      : chadian
       ? audience === "kids"
         ? `${preserve} Festival DARY kids souvenir. Same child faces and ages only — never invent siblings. Apply THIS look’s kid wardrobe colours lightly over the same children. Chad flag accents blue/yellow/red only. Large in frame, clear headroom. No logos. No text.`
         : audience === "group"
@@ -96,10 +113,10 @@ async function transformLook(
   }
 
   const shareUrl = `${env.APP_URL.replace(/\/$/, "")}/s/${shareToken}/keep/${generationId}`;
-  const regionLabel = eventTemplateByLook(look.title)?.title || look.title;
+  const regionLabel = (igf ? igfTemplateByLook(look.title) : eventTemplateByLook(look.title))?.title || look.title;
   const { getBoothPrintProfileByToken } = await import("./print-settings");
   const printProfile = await getBoothPrintProfileByToken(boothPublicToken);
-  const branded = await composeBrandedStill(await readStored(outputPath), EVENT_BRAND, shareUrl, {
+  const branded = await composeBrandedStill(await readStored(outputPath), igf ? IGF_BRAND : EVENT_BRAND, shareUrl, {
     themeTitle: regionLabel,
     printProfile,
   });
@@ -160,7 +177,7 @@ export async function createEventGuestSession(input: {
   let workspaceId: string | null = null;
   if (isPrismaConnectable()) {
     try {
-      const booth = await ensureEventBooth();
+      const booth = await ensureEventBooth(input.boothToken);
       workspaceId = booth.workspaceId;
       await spendCredits(
         booth.workspaceId,

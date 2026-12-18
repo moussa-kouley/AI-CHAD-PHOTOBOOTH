@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     if (!session) {
       const event = await readEventSession(token);
       if (!event) throw new AppError(404, "Session not found", "NOT_FOUND");
-      const booth = await ensureEventBooth();
+      const booth = await ensureEventBooth(event.booth.publicToken);
       session = await prisma.session.create({
         data: {
           id: event.id,
