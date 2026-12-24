@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { FRAMES, type FrameId } from "@/lib/frames";
+import { FGI_TCHAD_LOGO } from "@/lib/fgi-poster-box";
 
 type Props = {
   value: string;
@@ -28,10 +29,15 @@ function Trio() {
   );
 }
 
+function FgiMark() {
+  return <img src={FGI_TCHAD_LOGO} alt="" className="sheet-fgi" />;
+}
+
 function Colophon() {
   return (
     <span className="sheet-colophon">
       <em />
+      <FgiMark />
       <i className="sheet-qr" />
     </span>
   );
@@ -58,6 +64,7 @@ function FrameSheet({
         <span className="sheet-instant-foot">
           <Wordmark logo={logo} gold={gold} />
           <span className="sheet-instant-date">{title || "16 SEP 2026"}</span>
+          <FgiMark />
         </span>
       </span>
     );
@@ -89,6 +96,7 @@ function FrameSheet({
             <em style={{ background: gold }} />
           </span>
           <Wordmark logo={logo} gold={gold} />
+          <FgiMark />
         </span>
       </span>
     );

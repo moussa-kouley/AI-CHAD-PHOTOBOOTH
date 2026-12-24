@@ -1,3 +1,9 @@
+/** FGI Tchad wordmark (blue on white) — general booth frames + kiosk. Never on DARY/IGF frames. */
+export const FGI_TCHAD_LOGO = "/brand/fgi-tchad-wordmark.png";
+export const FGI_TCHAD_LOGO_FILE = "public/brand/fgi-tchad-wordmark.png";
+export const FGI_TCHAD_LOGO_RATIO = 424 / 119;
+export const FGI_TCHAD_ALT = "Forum sur la Gouvernance de l’Internet — Tchad";
+
 /** Official FGI 10e édition poster — photo sits in the white window. */
 export const FGI_POSTER_SRC = "/brand/fgi-poster.jpg";
 export const FGI_POSTER_RATIO = "812 / 1024";

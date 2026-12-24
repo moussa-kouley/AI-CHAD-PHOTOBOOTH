@@ -11,6 +11,7 @@ import { composeIgfPoster } from "./igf-poster";
 import { SOCIAL_H, SOCIAL_W } from "./social";
 import { BRAND } from "./brand";
 import { ACTIVE_PRINT_PROFILE, type PrintProfile } from "./print-profile";
+import { FGI_TCHAD_LOGO_FILE, FGI_TCHAD_LOGO_RATIO } from "./fgi-poster-box";
 
 export { brandSchema, parseBrand, type BrandKit } from "./brand-schema";
 
@@ -174,6 +175,25 @@ function overlayMark(mark: PlateMark, box: { left: number; top: number; width: n
   };
 }
 
+/** FGI Tchad wordmark on a white plate — the logo's own white is part of the art, so it cannot be keyed out. */
+async function fgiPlate(height: number) {
+  const pad = Math.max(4, Math.round(height * 0.1));
+  const logoH = height - pad * 2;
+  const logoW = Math.round(logoH * FGI_TCHAD_LOGO_RATIO);
+  const width = logoW + pad * 2;
+  const logo = await sharp(await readFile(path.join(process.cwd(), FGI_TCHAD_LOGO_FILE)))
+    .resize(logoW, logoH, { fit: "contain", background: "#ffffff", kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+  const radius = Math.round(height * 0.14);
+  const plate = Buffer.from(`
+    <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${radius}" fill="#ffffff" stroke="#d9dee8" stroke-width="1"/>
+    </svg>`);
+  const input = await sharp(plate).composite([{ input: logo, left: pad, top: pad }]).png().toBuffer();
+  return { input, width, height };
+}
+
 async function qrPlate(url: string, size: number, light = "#ffffff") {
   const qr = await QRCode.toBuffer(url, { width: size - 10, margin: 0, color: { dark: "#14110d", light } });
   return sharp({
@@ -304,6 +324,13 @@ async function composeSocial(
       left: contentX + contentW - qrSize - qrPad,
     });
   }
+  const fgi = await fgiPlate(Math.min(Math.round(W * 0.06), footH - 24));
+  const fgiRight = contentX + contentW - (shareUrl ? qrSize + qrPad * 2 : qrPad);
+  layers.push({
+    input: fgi.input,
+    top: footerTop + Math.round((footH - fgi.height) / 2),
+    left: fgiRight - fgi.width,
+  });
   if (frameOverlay) layers.push({ input: frameOverlay, top: 0, left: 0 });
   return finish(layers, theme.paper, W, H);
 }

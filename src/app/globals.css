@@ -6097,6 +6097,29 @@ body:has(.souvenir) {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
+.sheet-fgi {
+  display: block;
+  height: 46%;
+  max-height: 14px;
+  width: auto;
+  margin-left: auto;
+  margin-right: 6%;
+  padding: 1px 2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.sheet-instant-foot .sheet-fgi,
+.sheet-label .sheet-fgi {
+  position: absolute;
+  right: 6%;
+  bottom: 10%;
+  z-index: 2;
+  height: 12px;
+  margin: 0;
+}
+
 .sheet-instant {
   background: #f7f3ea;
   padding: 8% 0 0;
@@ -6637,6 +6660,19 @@ body:has(.souvenir) {
   gap: 0.55rem;
   margin: 0 0 1rem;
   max-width: 22rem;
+}
+
+.attract-partner {
+  display: block;
+  width: auto;
+  height: clamp(2.6rem, 5vw, 3.4rem);
+  max-width: min(16rem, 70vw);
+  margin: 0 0 1rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  object-fit: contain;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .attract-brand-copy {

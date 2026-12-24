@@ -31,6 +31,7 @@ import {
 import { EVENT_PUBLIC_TOKEN, eventGuestBooth, eventGuestPrompts, eventTemplateByLook, templateCover, templateGuest } from "@/lib/dary-agenda";
 import { IGF_TEMPLATES, igfGuestBooth, igfGuestPrompts, igfTemplateByLook, isIgfToken } from "@/lib/igf-agenda";
 import { IgfFrame } from "@/components/igf-frame";
+import { FGI_TCHAD_ALT, FGI_TCHAD_LOGO } from "@/lib/fgi-poster-box";
 import { readApiJson } from "@/lib/api-json";
 
 type Prompt = { id: string; title: string; category: string; scope?: string; body?: string };
@@ -737,6 +738,9 @@ function KioskDesk() {
                       <span>{BRAND.product}</span>
                     </div>
                   </div>
+                  {!isEvent ? (
+                    <img src={FGI_TCHAD_LOGO} alt={FGI_TCHAD_ALT} className="attract-partner" width={424} height={119} />
+                  ) : null}
                   <p className="eyebrow">{igfBooth ? "IGF 2026 · Photobooth" : copy.attractHint.fr}</p>
                   <h1 className="hero-title attract-title">{title}</h1>
                   <PathWhisper className="path-whisper-desk" />
